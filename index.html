@@ -178,7 +178,7 @@ footer{letter-spacing:.12em;text-transform:uppercase;font-size:9px}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { getFirestore, collection, doc, addDoc, getDoc, getDocs, deleteDoc, query, orderBy, serverTimestamp, updateDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getFirestore, collection, doc, addDoc, getDoc, getDocs, deleteDoc, query, orderBy, serverTimestamp, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyC4floTkGBFoZSd8W7iKN_3iJnKrO15jUg",
@@ -196,7 +196,29 @@ const $ = id => document.getElementById(id);
 const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app);
 const params = new URLSearchParams(location.search), token = params.get("invite");
 const isAdminRoute = params.has("admin"), isReceptionRoute = params.has("reception");
-let audioContext, scanner = null, scannedInvitation = null;
+let audioContext, scanner = null, scannedInvitation = null, adminUnsubscribe = null;
+
+function invitationMessage(url){
+ return `Hôtel Belle Vue Skikda vous invite à célébrer le réveillon du Nouvel An 2027.
+
+Votre invitation a été enregistrée avec succès.
+
+Retrouvez votre invitation personnelle en cliquant sur le lien suivant :
+${url}
+
+Nous serons ravis de vous accueillir le 31 décembre 2026 à partir de 20h00.
+
+Hôtel Belle Vue Skikda`;
+}
+async function copyInvitationMessage(url){
+ try{
+  await navigator.clipboard.writeText(invitationMessage(url));
+  alert("Le message d’invitation avec le lien a été copié. Vous pouvez maintenant le coller dans WhatsApp ou SMS.");
+ }catch(e){
+  alert("Impossible de copier automatiquement. Ouvrez le lien et copiez-le manuellement.");
+  console.error(e);
+ }
+}
 
 function hideAll(){["adminLogin","receptionLogin","dashboard","receptionPanel","invitation","expired","notFound"].forEach(id=>$(id).classList.add("hidden"))}
 function showExpired(){hideAll();$("expired").classList.remove("hidden")}
@@ -254,8 +276,8 @@ async function createInvitation(){
   const link=document.createElement("a");link.className="link";link.href=url;link.textContent=url;
   const qr=document.createElement("div");qr.id="qrPreview";
   const actions=document.createElement("div");actions.className="actions";
-  const copy=document.createElement("button");copy.className="secondary";copy.textContent="Copier le lien";copy.onclick=()=>navigator.clipboard.writeText(url).then(()=>alert("تم Copier le lien"));
-  const share=document.createElement("button");share.className="secondary";share.textContent="Partager";share.onclick=()=>navigator.share?navigator.share({title:"دعوة رأس السنة",text:"هذه دعوتك الخاصة",url}):navigator.clipboard.writeText(url);
+  const copy=document.createElement("button");copy.className="secondary";copy.textContent="Copier le lien";copy.onclick=()=>copyInvitationMessage(url);
+  const share=document.createElement("button");share.className="secondary";share.textContent="Partager";share.onclick=()=>navigator.share?navigator.share({title:"Hôtel Belle Vue Skikda — Invitation 2027",text:invitationMessage(url)}):copyInvitationMessage(url);
   const download=document.createElement("button");download.className="secondary";download.textContent="Télécharger le QR code";download.onclick=()=>{const img=qr.querySelector("img");const canvas=qr.querySelector("canvas");const src=img?.src||canvas?.toDataURL();if(!src)return;const a=document.createElement("a");a.href=src;a.download="invitation-qr.png";a.click()};
   actions.append(copy,share,download);result.append(heading,link,qr,actions);renderQr(qr,url,200);
   $("firstName").value="";$("lastName").value="";$("guestCountInput").value="1";await loadInvites();
@@ -264,20 +286,37 @@ async function createInvitation(){
 }
 $("createInvite").addEventListener("click",createInvitation);
 
-async function loadInvites(){
- const area=$("inviteList");area.innerHTML='<div class="empty">Chargement des invitations…</div>';
- try{const snap=await getDocs(query(collection(db,"invitations"),orderBy("createdAt","desc")));
- if(!snap.size){area.innerHTML='<div class="empty">Aucune invitation pour le moment.</div>';return}
- area.innerHTML="";
- snap.forEach(s=>{const d=s.data(),row=document.createElement("div");row.className="invite-row";
- const info=document.createElement("div"),strong=document.createElement("strong"),small=document.createElement("small");
- strong.textContent=d.name||"Sans nom";small.textContent="Nombre de personnes : "+(d.count??"-")+" | Statut : "+(d.checkedIn?"Entrée enregistrée":"لم يEntrée enregistrée");info.append(strong,small);
- const actions=document.createElement("div");actions.className="actions";
- const copy=document.createElement("button");copy.className="secondary";copy.textContent="Copier le lien";copy.onclick=()=>navigator.clipboard.writeText(inviteUrl(s.id)).then(()=>alert("تم Copier le lien"));
- const qrBtn=document.createElement("button");qrBtn.className="secondary";qrBtn.textContent="Afficher le QR code";qrBtn.onclick=()=>{const url=inviteUrl(s.id);const w=window.open("","_blank");if(!w){alert("اسمح بفتح النوافذ المنبثقة لAfficher le QR code");return}w.document.write('<title>رمز الدعوة</title><body style="font-family:Arial;text-align:center;padding:30px"><h2>'+String(d.name||"دعوة").replace(/[<>&"]/g,"")+'</h2><div id="q" style="display:inline-block"></div><p>دعوة رأس السنة 2027</p></body><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\/script><script>new QRCode(document.getElementById("q"),{text:'+JSON.stringify(url)+',width:240,height:240});<\/script>');w.document.close()};
- const del=document.createElement("button");del.className="danger";del.textContent="Supprimer";del.onclick=async()=>{if(confirm("هل تريد Supprimer دعوة "+d.name+"؟ لن يعمل رابطها بعد الSupprimer.")){await deleteDoc(doc(db,"invitations",s.id));await loadInvites()}};
- actions.append(copy,qrBtn,del);row.append(info,actions);area.append(row)});
- }catch(e){area.textContent="Impossible de charger les invitations : "+e.message;console.error(e)}
+function loadInvites(){
+ const area=$("inviteList");
+ area.innerHTML='<div class="empty">Chargement des invitations…</div>';
+ if(adminUnsubscribe){adminUnsubscribe();adminUnsubscribe=null}
+ const q=query(collection(db,"invitations"),orderBy("createdAt","desc"));
+ adminUnsubscribe=onSnapshot(q,snap=>{
+  if(!snap.size){area.innerHTML='<div class="empty">Aucune invitation pour le moment.</div>';return}
+  area.innerHTML="";
+  snap.forEach(s=>{
+   const d=s.data(),row=document.createElement("div");row.className="invite-row";
+   const info=document.createElement("div"),strong=document.createElement("strong"),small=document.createElement("small");
+   strong.textContent=d.name||"Sans nom";
+   const status=d.checkedIn
+    ? "Entrée enregistrée ✓ — Accompagnants : "+(d.companionCount??0)
+    : "En attente d’arrivée";
+   small.textContent="Nombre autorisé : "+(d.count??"-")+" | Statut : "+status;
+   info.append(strong,small);
+   const actions=document.createElement("div");actions.className="actions";
+   const copy=document.createElement("button");copy.className="secondary";copy.textContent="Copier le message";copy.onclick=()=>copyInvitationMessage(inviteUrl(s.id));
+   const qrBtn=document.createElement("button");qrBtn.className="secondary";qrBtn.textContent="Afficher le QR code";qrBtn.onclick=()=>{
+    const url=inviteUrl(s.id),w=window.open("","_blank");
+    if(!w){alert("Autorisez les fenêtres pop-up pour afficher le QR code.");return}
+    w.document.write('<title>QR code invitation</title><body style="font-family:Arial;text-align:center;padding:30px"><h2>'+String(d.name||"Invitation").replace(/[<>&"]/g,"")+'</h2><div id="q" style="display:inline-block"></div><p>Hôtel Belle Vue Skikda — Réveillon 2027</p></body><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\/script><script>new QRCode(document.getElementById("q"),{text:'+JSON.stringify(url)+',width:240,height:240});<\/script>');
+    w.document.close();
+   };
+   const del=document.createElement("button");del.className="danger";del.textContent="Supprimer";del.onclick=async()=>{
+    if(confirm("Supprimer l’invitation de "+d.name+" ? Le lien ne fonctionnera plus.")){await deleteDoc(doc(db,"invitations",s.id))}
+   };
+   actions.append(copy,qrBtn,del);row.append(info,actions);area.append(row);
+  });
+ },e=>{area.textContent="Impossible de charger les invitations : "+e.message;console.error(e)});
 }
 $("loginBtn").addEventListener("click",async()=>{const err=$("loginError");err.textContent="";try{await signInWithEmailAndPassword(auth,$("loginEmail").value,$("loginPassword").value)}catch(e){err.textContent="تعذر Se connecter. تحقق من البريد وMot de passe."}});
 $("receptionLoginBtn").addEventListener("click",async()=>{const err=$("receptionLoginError");err.textContent="";try{await signInWithEmailAndPassword(auth,$("receptionEmail").value,$("receptionPassword").value)}catch(e){err.textContent="تعذر Se connecter. تحقق من البريد وMot de passe."}});
@@ -298,7 +337,7 @@ async function handleScan(decodedText){
  const note=document.createElement("p");note.className="notice";note.textContent="Saisissez uniquement le nombre d’accompagnants, sans compter le titulaire de l’invitation.";
  const confirmBtn=document.createElement("button");confirmBtn.className="primary wide";confirmBtn.textContent="Confirmer l’entrée";
  confirmBtn.onclick=async()=>{const companions=Number(input.value);if(!Number.isInteger(companions)||companions<0||companions>30){alert("Veuillez saisir un nombre entier compris entre 0 et 30.");return}
- confirmBtn.disabled=true;try{await updateDoc(doc(db,"invitations",id),{companionCount:companions,checkedIn:true,checkedInAt:serverTimestamp(),checkedInBy:auth.currentUser.uid});$("scanMessage").textContent="تم Se connecter avec succès.";card.replaceChildren();const success=document.createElement("strong");success.textContent="Entrée confirmée pour "+data.name+" avec succès.";card.append(success,document.createElement("br"));const countText=document.createElement("span");countText.textContent="Nombre d’accompagnants enregistrés : "+companions;card.append(countText);scannedInvitation=null}catch(e){alert("تعذر Se connecter: "+e.message);confirmBtn.disabled=false;console.error(e)}};
+ confirmBtn.disabled=true;try{await updateDoc(doc(db,"invitations",id),{companionCount:companions,checkedIn:true,checkedInAt:serverTimestamp(),checkedInBy:auth.currentUser.uid});$("scanMessage").textContent="Entrée enregistrée avec succès dans le système.";card.replaceChildren();const success=document.createElement("strong");success.textContent="Entrée confirmée pour "+data.name+" avec succès.";card.append(success,document.createElement("br"));const countText=document.createElement("span");countText.textContent="Nombre d’accompagnants enregistrés : "+companions;card.append(countText);scannedInvitation=null}catch(e){alert("Impossible d’enregistrer l’entrée : "+e.message);confirmBtn.disabled=false;console.error(e)}};
  card.append(title,details,label,input,note,confirmBtn);$("scanMessage").textContent="Invitation valide. Vérifiez les informations et enregistrez les accompagnants.";
  }catch(e){$("scanMessage").textContent="Impossible de vérifier l’invitation : "+e.message;console.error(e)}
 }
