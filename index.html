@@ -125,6 +125,20 @@ footer{text-align:center;color:#4a3410;font-size:9px;letter-spacing:.12em;text-t
   .seal{width:56px;height:56px;font-size:22px}
 }
 
+
+/* ===== Message de bienvenue (après enregistrement de l'entrée) ===== */
+.welcome{text-align:center;margin-top:20px}
+.welcome-card{width:min(560px,100%);margin:24px auto 10px;padding:38px 24px 30px;color:#2e2106;
+  background:linear-gradient(145deg,#fffef9 0%,#fff8e6 55%,#fbefd0 100%);
+  border:1px solid #c49a45;box-shadow:0 25px 70px #4a31087a,inset 0 0 0 6px #fffaf0,inset 0 0 0 7px #d4ad62;border-radius:3px}
+.welcome-card h2{font-size:clamp(38px,8vw,56px);margin:14px 0 6px;color:#a8792d}
+.welcome-card p{line-height:1.9;font-size:14px;color:#3d2e10;margin:10px auto;max-width:440px}
+.welcome-card .guest{margin:6px 0 14px}
+.welcome-card .orn{color:#a77a35;font-size:26px;margin-top:14px}
+.welcome-card .wax{width:64px;height:64px;margin:0 auto;border-radius:50%;display:grid;place-items:center;font-size:26px;color:#f6dc8e;
+  background:radial-gradient(circle at 35% 30%,#d4505a 0%,#a3222c 52%,#5e0f18 100%);border:3px solid #e8c66a;
+  box-shadow:0 5px 16px #0007,0 0 0 2px #8f6521,inset 0 0 0 4px #7d141e,inset 0 2px 6px #ffb0b455}
+.phone-line{display:block;direction:ltr;text-align:left}
 </style>
 </head>
 <body>
@@ -153,6 +167,7 @@ footer{text-align:center;color:#4a3410;font-size:9px;letter-spacing:.12em;text-t
 <div class="grid" style="margin-top:16px">
 <div><label for="firstName">Prénom</label><input id="firstName" placeholder="Prénom de l’invité"></div>
 <div><label for="lastName">Nom</label><input id="lastName" placeholder="Nom de l’invité"></div>
+<div class="full"><label for="guestPhone">Numéro de téléphone</label><input id="guestPhone" type="tel" inputmode="tel" autocomplete="off" placeholder="Ex. 0550 00 00 00"></div>
 <div class="full"><label for="guestCountInput">Nombre de personnes autorisées</label><input id="guestCountInput" type="number" min="1" max="30" value="1"></div>
 </div>
 <button id="createInvite" class="primary wide">Créer l’invitation et son QR code</button>
@@ -198,6 +213,18 @@ footer{text-align:center;color:#4a3410;font-size:9px;letter-spacing:.12em;text-t
   <p>Présentez ce QR code à l’accueil de l’Hôtel Belle Vue.<br>Ce code identifie votre invitation personnelle.</p>
 </div>
 <p class="notice">Une soirée d’exception, des instants précieux et le plaisir de célébrer ensemble le passage à la nouvelle année.</p>
+</section>
+<section id="welcome" class="welcome hidden">
+<div class="eyebrow">✦ BIENVENUE À L’HÔTEL BELLE VUE ✦</div>
+<div class="welcome-card">
+<div class="wax">✦</div>
+<h2>Bienvenue</h2>
+<div class="guest" id="welcomeName"></div>
+<p>Votre entrée a été enregistrée avec succès.</p>
+<p><strong id="welcomeCount"></strong></p>
+<p>Toute l’équipe de l’Hôtel Belle Vue Skikda est heureuse de vous accueillir et vous souhaite une merveilleuse soirée ainsi qu’une excellente année 2027.</p>
+<div class="orn">✧ ✦ ✧</div>
+</div>
 </section>
 <section id="expired" class="expired hidden"><div style="font-size:32px">✦</div><h2 style="color:#ffd9a1;margin:5px">Les invitations ont expiré</h2>Nous vous remercions de votre intérêt. La période de validité des invitations pour le Réveillon est terminée.<br>Meilleurs vœux.</section>
 <section id="notFound" class="expired hidden">Désolé, cette invitation est introuvable ou a été annulée par l’administration.</section>
@@ -251,7 +278,7 @@ async function copyInvitationMessage(url){
  }
 }
 
-function hideAll(){["adminLogin","receptionLogin","dashboard","receptionPanel","invitation","expired","notFound"].forEach(id=>$(id).classList.add("hidden"))}
+function hideAll(){["adminLogin","receptionLogin","dashboard","receptionPanel","invitation","welcome","expired","notFound"].forEach(id=>$(id).classList.add("hidden"))}
 function showExpired(){hideAll();$("expired").classList.remove("hidden")}
 function expiredByClock(){return Date.now()>=EXPIRES_AT.getTime()}
 function inviteUrl(id){const u=new URL(location.href);u.search="";u.hash="";u.searchParams.set("invite",id);return u.toString()}
@@ -283,25 +310,105 @@ function startCountdown(){
 $("envelopeButton").addEventListener("click",openEnvelope);
 $("envelopeButton").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openEnvelope()}});
 
+let inviteUnsub=null;
+function showWelcome(data){
+ if(countdownInterval){clearInterval(countdownInterval);countdownInterval=null}
+ hideAll();$("welcome").classList.remove("hidden");
+ $("welcomeName").textContent=data.name||"Cher invité";
+ const total=1+(Number(data.companionCount)||0);
+ $("welcomeCount").textContent="Nombre de personnes enregistrées : "+total;
+}
+function watchCheckin(){
+ if(inviteUnsub){inviteUnsub();inviteUnsub=null}
+ inviteUnsub=onSnapshot(doc(db,"invitations",token),s=>{if(s.exists()&&s.data().checkedIn)showWelcome(s.data())},e=>console.warn(e));
+}
 async function showInvite(){
  if(expiredByClock()){showExpired();return}
  if(!token){hideAll();$("notFound").classList.remove("hidden");return}
  try{const snap=await getDoc(doc(db,"invitations",token));if(expiredByClock()){showExpired();return}
  if(!snap.exists()){hideAll();$("notFound").classList.remove("hidden");return}
- const data=snap.data();$("guestName").textContent=data.name||"Cher invité";
+ const data=snap.data();
+ if(data.checkedIn){showWelcome(data);return}
+ $("guestName").textContent=data.name||"Cher invité";
  $("guestCount").textContent="Invitation valable pour "+(data.count||1)+" "+((data.count||1)===1?"personne":"personnes");
  hideAll();$("invitation").classList.remove("hidden");
- $("guestQr").innerHTML="";renderQr($("guestQr"),inviteUrl(token),190);startCountdown();
+ $("guestQr").innerHTML="";renderQr($("guestQr"),inviteUrl(token),190);startCountdown();watchCheckin();
  }catch(e){hideAll();$("notFound").classList.remove("hidden");console.error(e)}
 }
 function renderQr(container,url,size=180){container.innerHTML="";new QRCode(container,{text:url,width:size,height:size,colorDark:"#071a16",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.H})}
+
+/* ===== Carte d'invitation de luxe : téléchargement et impression (admin) ===== */
+function qrCanvas(url,size){
+ const box=document.createElement("div");box.style.cssText="position:fixed;left:-9999px;top:0";document.body.appendChild(box);
+ new QRCode(box,{text:url,width:size,height:size,colorDark:"#1f1604",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.H});
+ const src=box.querySelector("canvas"),out=document.createElement("canvas");out.width=out.height=size;
+ out.getContext("2d").drawImage(src,0,0,size,size);box.remove();return out;
+}
+async function buildCard(d,id){
+ try{await Promise.all([document.fonts.load('700 80px "Cormorant Garamond"'),document.fonts.load('600 30px "Cormorant Garamond"'),document.fonts.load('600 28px Montserrat'),document.fonts.load('500 24px Montserrat')])}catch(e){}
+ const W=1240,H=1754,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
+ const SERIF='"Cormorant Garamond",Georgia,serif',SANS='Montserrat,Arial,sans-serif',CX=W/2;
+ x.textAlign="center";x.textBaseline="alphabetic";
+ const bg=x.createLinearGradient(0,0,W,H);bg.addColorStop(0,"#fffef9");bg.addColorStop(.5,"#fff6dd");bg.addColorStop(1,"#f4e3b6");x.fillStyle=bg;x.fillRect(0,0,W,H);
+ const gold=x.createLinearGradient(0,0,W,H);gold.addColorStop(0,"#f6e3a1");gold.addColorStop(.35,"#c49a45");gold.addColorStop(.65,"#f1d58b");gold.addColorStop(1,"#a97c28");
+ x.strokeStyle=gold;x.lineWidth=16;x.strokeRect(46,46,W-92,H-92);x.lineWidth=3;x.strokeRect(78,78,W-156,H-156);x.lineWidth=2;x.strokeRect(92,92,W-184,H-184);
+ const diamond=(cx,cy,r,fill)=>{x.beginPath();x.moveTo(cx,cy-r);x.lineTo(cx+r,cy);x.lineTo(cx,cy+r);x.lineTo(cx-r,cy);x.closePath();x.fillStyle=fill;x.fill()};
+ [[78,78],[W-78,78],[78,H-78],[W-78,H-78]].forEach(([a,b])=>diamond(a,b,22,gold));
+ const spaced=(txt,y,font,color,ls)=>{x.font=font;x.fillStyle=color;try{x.letterSpacing=(ls||0)+"px"}catch(e){}x.fillText(txt,CX+(ls||0)/2,y);try{x.letterSpacing="0px"}catch(e){}};
+ const fit=(txt,y,size,weight,family,fill,maxW)=>{let sz=size;do{x.font=weight+" "+sz+"px "+family;sz-=2}while(x.measureText(txt).width>maxW&&sz>30);x.fillStyle=fill;x.fillText(txt,CX,y)};
+ /* Sceau de cire rouge, cadre doré */
+ const sr=64,sy=215;
+ const wax=x.createRadialGradient(CX-20,sy-22,6,CX,sy,sr);wax.addColorStop(0,"#d4505a");wax.addColorStop(.55,"#a3222c");wax.addColorStop(1,"#5e0f18");
+ x.shadowColor="#0007";x.shadowBlur=18;x.shadowOffsetY=6;x.beginPath();x.arc(CX,sy,sr,0,7);x.fillStyle=wax;x.fill();x.shadowColor="transparent";
+ x.lineWidth=8;x.strokeStyle=gold;x.stroke();x.beginPath();x.arc(CX,sy,sr-14,0,7);x.lineWidth=3;x.strokeStyle="#7d141e";x.stroke();
+ diamond(CX,sy,26,"#f6dc8e");
+ spaced("INVITATION PRIVÉE",335,"600 28px "+SANS,"#7a5314",9);
+ fit("Réveillon du Nouvel An",440,88,"700",SERIF,"#2e2106",900);
+ const g2=x.createLinearGradient(CX-200,0,CX+200,0);g2.addColorStop(0,"#a97c28");g2.addColorStop(.5,"#d9b45a");g2.addColorStop(1,"#a97c28");
+ x.font="700 170px "+SERIF;x.fillStyle=g2;x.fillText("2027",CX,590);
+ x.fillStyle=gold;x.fillRect(CX-260,640,200,3);x.fillRect(CX+60,640,200,3);diamond(CX,641,12,gold);
+ spaced("C’est avec grand plaisir que nous vous invitons",715,"500 28px "+SANS,"#3d2e10",1);
+ fit(d.name||"Cher invité",830,116,"700",SERIF,"#8c6121",900);
+ const n=Number(d.count)||1;
+ spaced("Invitation valable pour "+n+" "+(n===1?"personne":"personnes"),895,"600 28px "+SANS,"#5a4519",1);
+ /* Détails de la soirée */
+ const cols=[["31.12.2026","DATE DE LA SOIRÉE"],["20h00","ACCUEIL DES INVITÉS"],["Hôtel Belle Vue","SKIKDA"]],cw=330,x0=CX-cw*1.5;
+ x.strokeStyle=gold;x.lineWidth=2;
+ cols.forEach((col,i)=>{const cx=x0+cw*i+cw/2;x.font="700 46px "+SERIF;x.fillStyle="#8c6121";x.textAlign="center";x.fillText(col[0],cx,1010);spaced2(col[1],cx,1050);
+  if(i>0){x.beginPath();x.moveTo(x0+cw*i,960);x.lineTo(x0+cw*i,1065);x.stroke()}});
+ function spaced2(txt,cx,y){x.font="500 19px "+SANS;x.fillStyle="#4a3a14";try{x.letterSpacing="3px"}catch(e){}x.fillText(txt,cx,y);try{x.letterSpacing="0px"}catch(e){}}
+ /* QR code */
+ const bx=CX-200,by=1110,bs=400;
+ x.fillStyle="#fff";x.fillRect(bx,by,bs,bs);x.strokeStyle=gold;x.lineWidth=6;x.strokeRect(bx,by,bs,bs);x.lineWidth=2;x.strokeRect(bx+14,by+14,bs-28,bs-28);
+ x.drawImage(qrCanvas(inviteUrl(id),320),bx+40,by+40,320,320);
+ spaced("Présentez ce QR code à l’accueil",1560,"600 24px "+SANS,"#5a4519",1);
+ fit("Hôtel Belle Vue Skikda",1625,44,"700",SERIF,"#8c6121",800);
+ return c;
+}
+function cardFileName(d){return "carte-invitation-"+String(d.name||"invite").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-zA-Z0-9]+/g,"-").replace(/^-|-$/g,"").toLowerCase()+".png"}
+async function downloadCard(d,id){
+ try{const c=await buildCard(d,id);c.toBlob(b=>{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=cardFileName(d);document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)},"image/png")}
+ catch(e){alert("Impossible de générer la carte : "+e.message);console.error(e)}
+}
+async function printCard(d,id){
+ const w=window.open("","_blank");
+ if(!w){alert("Autorisez les fenêtres pop-up pour imprimer la carte.");return}
+ w.document.write("<title>Carte d’invitation</title><body style='font-family:Arial;text-align:center;padding:40px'>Préparation de la carte…</body>");
+ try{
+  const src=(await buildCard(d,id)).toDataURL("image/png");
+  w.document.open();
+  w.document.write('<!DOCTYPE html><title>Carte d’invitation</title><style>@page{size:A5 portrait;margin:0}html,body{margin:0;background:#fff}img{display:block;width:148mm;height:210mm}@media screen{body{background:#ddd;text-align:center}img{margin:auto;max-width:100%;height:auto}}</style><img src="'+src+'" onload="setTimeout(function(){window.print()},300)">');
+  w.document.close();
+ }catch(e){w.close();alert("Impossible de générer la carte : "+e.message);console.error(e)}
+}
 async function createInvitation(){
  if(expiredByClock()){showExpired();return}
- const first=$("firstName").value.trim(),last=$("lastName").value.trim(),count=Number($("guestCountInput").value);
+ const first=$("firstName").value.trim(),last=$("lastName").value.trim(),phone=$("guestPhone").value.trim(),count=Number($("guestCountInput").value);
  if(!first||!last||!Number.isInteger(count)||count<1||count>30){alert("يرجى إدخال Prénom وNom وعدد personnes صحيح من 1 إلى 30.");return}
+ if(!/^[+0-9\s().-]{8,20}$/.test(phone)){alert("Veuillez saisir un numéro de téléphone valide.");return}
  const btn=$("createInvite");btn.disabled=true;btn.textContent="Création de l’invitation…";
  try{
-  const created=await addDoc(collection(db,"invitations"),{name:first+" "+last,count,createdAt:serverTimestamp(),checkedIn:false,companionCount:null,checkedInAt:null,checkedInBy:null});
+  const created=await addDoc(collection(db,"invitations"),{name:first+" "+last,phone,count,createdAt:serverTimestamp(),checkedIn:false,companionCount:null,checkedInAt:null,checkedInBy:null});
   const url=inviteUrl(created.id),result=$("createdResult");result.classList.remove("hidden");result.replaceChildren();
   const heading=document.createElement("strong");heading.textContent="Invitation créée avec succès";heading.style.color="var(--gold)";
   const link=document.createElement("a");link.className="link";link.href=url;link.textContent=url;
@@ -310,8 +417,11 @@ async function createInvitation(){
   const copy=document.createElement("button");copy.className="secondary";copy.textContent="Copier le lien";copy.onclick=()=>copyInvitationMessage(url);
   const share=document.createElement("button");share.className="secondary";share.textContent="Partager";share.onclick=()=>navigator.share?navigator.share({title:"Hôtel Belle Vue Skikda — Invitation 2027",text:invitationMessage(url)}):copyInvitationMessage(url);
   const download=document.createElement("button");download.className="secondary";download.textContent="Télécharger le QR code";download.onclick=()=>{const img=qr.querySelector("img");const canvas=qr.querySelector("canvas");const src=img?.src||canvas?.toDataURL();if(!src)return;const a=document.createElement("a");a.href=src;a.download="invitation-qr.png";a.click()};
-  actions.append(copy,share,download);result.append(heading,link,qr,actions);renderQr(qr,url,200);
-  $("firstName").value="";$("lastName").value="";$("guestCountInput").value="1";await loadInvites();
+  const cardInfo={name:first+" "+last,count,phone};
+  const printBtn=document.createElement("button");printBtn.className="primary";printBtn.textContent="Imprimer la carte";printBtn.onclick=()=>printCard(cardInfo,created.id);
+  const cardBtn=document.createElement("button");cardBtn.className="secondary";cardBtn.textContent="Télécharger la carte";cardBtn.onclick=()=>downloadCard(cardInfo,created.id);
+  actions.append(copy,share,download,printBtn,cardBtn);result.append(heading,link,qr,actions);renderQr(qr,url,200);
+  $("firstName").value="";$("lastName").value="";$("guestPhone").value="";$("guestCountInput").value="1";await loadInvites();
  }catch(e){alert("تعذر إنشاء الدعوة: "+e.message);console.error(e)}
  finally{btn.disabled=false;btn.textContent="Créer l’invitation et son QR code"}
 }
@@ -332,7 +442,7 @@ function loadInvites(){
    const status=d.checkedIn
     ? "Entrée enregistrée ✓ — Accompagnants : "+(d.companionCount??0)
     : "En attente d’arrivée";
-   small.textContent="Nombre autorisé : "+(d.count??"-")+" | Statut : "+status;
+   small.textContent=(d.phone?"Tél : "+d.phone+" | ":"")+"Nombre autorisé : "+(d.count??"-")+" | Statut : "+status;
    info.append(strong,small);
    const actions=document.createElement("div");actions.className="actions";
    const copy=document.createElement("button");copy.className="secondary";copy.textContent="Copier le message";copy.onclick=()=>copyInvitationMessage(inviteUrl(s.id));
@@ -345,7 +455,9 @@ function loadInvites(){
    const del=document.createElement("button");del.className="danger";del.textContent="Supprimer";del.onclick=async()=>{
     if(confirm("Supprimer l’invitation de "+d.name+" ? Le lien ne fonctionnera plus.")){await deleteDoc(doc(db,"invitations",s.id))}
    };
-   actions.append(copy,qrBtn,del);row.append(info,actions);area.append(row);
+   const printBtn=document.createElement("button");printBtn.className="primary";printBtn.textContent="Imprimer la carte";printBtn.onclick=()=>printCard(d,s.id);
+   const cardBtn=document.createElement("button");cardBtn.className="secondary";cardBtn.textContent="Télécharger la carte";cardBtn.onclick=()=>downloadCard(d,s.id);
+   actions.append(copy,qrBtn,printBtn,cardBtn,del);row.append(info,actions);area.append(row);
   });
  },e=>{area.textContent="Impossible de charger les invitations : "+e.message;console.error(e)});
 }
@@ -362,7 +474,7 @@ async function handleScan(decodedText){
  if(data.checkedIn){$("scanMessage").textContent="Cette invitation a déjà été utilisée pour enregistrer une entrée.";return}
  const card=$("checkinResult");card.classList.remove("hidden");card.replaceChildren();
  const title=document.createElement("h3");title.textContent="Invitation retrouvée";title.style.color="var(--gold)";
- const details=document.createElement("p");details.textContent="Prénom de l’invité: "+data.name+" — Nombre autorisé : "+data.count;
+ const details=document.createElement("p");details.textContent="Prénom de l’invité: "+data.name+(data.phone?" — Tél : "+data.phone:"")+" — Nombre autorisé : "+data.count;
  const label=document.createElement("label");label.textContent="Nombre d’accompagnants présents";
  const input=document.createElement("input");input.type="number";input.min="0";input.max="30";input.value="0";input.id="actualCompanions";
  const note=document.createElement("p");note.className="notice";note.textContent="Saisissez uniquement le nombre d’accompagnants, sans compter le titulaire de l’invitation.";
