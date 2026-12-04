@@ -1,11 +1,12 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="fr" dir="ltr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#071a16">
-<title>دعوة ليلة رأس السنة 2027</title>
+<title>Invitation de Réveillon 2027</title>
 <style>
+@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Montserrat:wght@400;500;600;700&display=swap");
 :root{--gold:#e9cb82;--cream:#fff7e6;--green:#071a16;--green2:#12372d;--red:#8c2830}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;color:var(--cream);font-family:Tahoma,Arial,sans-serif;background:radial-gradient(ellipse at top,#205344 0,#0b2921 42%,#04110e 100%);overflow-x:hidden}
 body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.22;background-image:radial-gradient(#f3d994 1px,transparent 1px);background-size:35px 35px}
@@ -24,7 +25,7 @@ button:hover{filter:brightness(1.08);transform:translateY(-1px)}button:disabled{
 .wide{width:100%;margin-top:17px}.notice{color:#c8d6cf;font-size:13px;line-height:1.8}
 .hidden{display:none!important}.status{padding:13px;border-radius:12px;margin-top:12px;background:#071a16;border:1px solid #e9cb8255;line-height:1.8;overflow-wrap:anywhere}
 .link{direction:ltr;text-align:left;display:block;color:var(--gold);overflow-wrap:anywhere;margin:8px 0}
-.toolbar{display:flex;gap:9px;flex-wrap:wrap;align-items:center;justify-content:space-between}.toolbar .actions{display:flex;gap:8px;flex-wrap:wrap}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;align-items:center;justify-content:space-between}.toolbar .actions,.actions{display:flex;gap:8px;flex-wrap:wrap}
 .admin-list{display:grid;gap:10px;margin-top:14px}.invite-row{padding:14px;border:1px solid #e9cb8244;border-radius:14px;background:#071a1688;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .invite-row small{display:block;color:#c2d2c9;margin-top:5px}.empty{text-align:center;color:#c2d2c9;padding:20px}
 .invitation{text-align:center;margin-top:20px}.envelope-wrap{perspective:1100px;margin:22px auto 10px;width:min(460px,100%);height:290px;cursor:pointer}
@@ -37,65 +38,111 @@ button:hover{filter:brightness(1.08);transform:translateY(-1px)}button:disabled{
 .envelope.open .flap{transform:rotateX(180deg);z-index:1}.envelope.open .seal{opacity:0}.envelope.open .letter{transform:translateY(-105px);z-index:5}
 .hint{color:var(--gold);font-size:13px}.expired{border:1px solid #d98b8b;background:#39191c;color:#ffe4e4;border-radius:18px;padding:24px;text-align:center;line-height:2}
 footer{text-align:center;color:#9fb3a8;font-size:12px;margin-top:30px}
+#qrPreview{background:white;padding:12px;border-radius:12px;display:inline-block;margin:12px auto}
+#qrPreview img,#qrPreview canvas{display:block;margin:auto}
+#reader{width:100%;max-width:520px;margin:15px auto;border-radius:14px;overflow:hidden;background:#fff}
+.checkin-card{border:1px solid #e9cb8277;background:#071a1688;border-radius:15px;padding:16px;margin-top:15px;line-height:1.9}
 @media(max-width:620px){.grid{grid-template-columns:1fr}.full{grid-column:auto}.envelope-wrap{height:245px}.letter{padding:12px 8px}.letter h2{font-size:21px}.invite-row{align-items:flex-start}}
+
+/* Finition française haut de gamme */
+:root{--gold:#d9b86c;--cream:#fffaf0;--green:#061510;--green2:#102b22;--red:#8c2830}
+body{font-family:'Montserrat',Tahoma,Arial,sans-serif;background:radial-gradient(ellipse at 50% -10%,#315c49 0,#102c22 38%,#030b08 100%);letter-spacing:.01em}
+main{width:min(1040px,92%);padding-top:34px}
+header{margin:14px 0 32px}
+.eyebrow{font-family:'Montserrat',sans-serif;letter-spacing:3px;font-size:11px;color:#e5c987}
+h1,h2,.letter h2{font-family:'Cormorant Garamond',Georgia,serif;letter-spacing:.02em}
+h1{font-size:clamp(38px,6vw,62px);font-weight:600;letter-spacing:.025em;text-shadow:0 5px 30px #0009}
+.sub{font-size:13px;letter-spacing:.04em;color:#d0d9d1}
+.panel{background:linear-gradient(145deg,#ffffff12,#ffffff05);border:1px solid #d9b86c66;border-radius:4px;box-shadow:0 25px 75px #0008;backdrop-filter:blur(14px)}
+h2{font-size:27px;font-weight:600;letter-spacing:.025em}
+label{letter-spacing:.03em;font-size:12px}
+input{border-radius:3px;background:#061711;border-color:#d9b86c55}
+button{border-radius:3px;letter-spacing:.045em;text-transform:none;font-size:12px}
+.primary{background:linear-gradient(120deg,#f4e2b4,#d4b36c 55%,#a9823e);box-shadow:0 7px 22px #0004}
+.secondary{border-color:#d9b86c77;background:#ffffff0b}
+.danger{border-radius:3px}
+.status,.invite-row,.checkin-card{border-radius:4px;border-color:#d9b86c55}
+.invite-row{background:linear-gradient(110deg,#ffffff0c,#ffffff04)}
+.envelope-wrap{width:min(480px,100%);height:300px;margin:30px auto 18px}
+.envelope{border-radius:3px;box-shadow:0 30px 80px #000a}
+.envelope:before{background:linear-gradient(145deg,#f0d99c,#bd9146 55%,#87602d)}
+.flap{background:linear-gradient(145deg,#fff0c8,#d7b16a 65%,#a87b3a)}
+.letter{background:linear-gradient(145deg,#fffdf6,#f0e3c7);box-shadow:0 8px 28px #3b2b1240}
+.letter h2{font-size:32px;font-weight:700;letter-spacing:.02em}
+.letter p{font-size:12px;letter-spacing:.025em}
+.guest{font-family:'Cormorant Garamond',Georgia,serif;font-size:28px;color:#80591f}
+.seal{background:radial-gradient(circle,#a43b42,#651c26);border-color:#f4dfa1}
+.hint{font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+#reader{border:2px solid #d9b86c;border-radius:4px}
+#qrPreview{border:1px solid #d9b86c;border-radius:3px}
+footer{letter-spacing:.12em;text-transform:uppercase;font-size:9px}
+@media(max-width:620px){h1{font-size:38px}.envelope-wrap{height:250px}.letter h2{font-size:26px}}
+
 </style>
 </head>
 <body>
 <main>
-<header><div class="eyebrow">✦ ليلة استثنائية وبداية جديدة ✦</div><h1>احتفال رأس السنة الميلادية 2027</h1><p class="sub">دعوة خاصة تُفتح كرسالة ملكية… لحظات من الفرح والذكريات الجميلة</p></header>
-
-<section id="creator" class="panel hidden">
-<h2>إنشاء دعوة جديدة</h2>
-<div class="grid">
-<div><label for="first">الاسم</label><input id="first" placeholder="اسم المدعو" autocomplete="given-name"></div>
-<div><label for="last">اللقب</label><input id="last" placeholder="لقب المدعو" autocomplete="family-name"></div>
-<div class="full"><label for="count">عدد الأفراد</label><input id="count" type="number" min="1" max="30" value="1"></div>
-</div>
-<button id="createInvite" class="primary wide">إنشاء رابط الدعوة الخاص</button>
-<div id="createdResult" class="status hidden"></div>
-<p class="notice">كل دعوة تحصل على رمز عشوائي ورابط مستقل. لا ترسل رابط لوحة الإدارة إلى المدعوين.</p>
-</section>
+<header><div class="eyebrow">✦ UNE SOIRÉE D’EXCEPTION · UN NOUVEAU DÉPART ✦</div><h1>Réveillon du Nouvel An 2027</h1><p class="sub">Une invitation exclusive, une soirée élégante et des souvenirs inoubliables.</p></header>
 
 <section id="adminLogin" class="panel hidden">
-<h2>دخول لوحة الإدارة</h2>
-<label for="adminEmail">البريد الإلكتروني للإدارة</label><input id="adminEmail" type="email" autocomplete="username" placeholder="admin@example.com">
-<label for="adminPassword" style="margin-top:12px">كلمة المرور</label><input id="adminPassword" type="password" autocomplete="current-password" placeholder="كلمة المرور">
-<button id="loginBtn" class="primary wide">تسجيل الدخول</button>
+<h2>Espace Administration</h2>
+<label for="loginEmail">Adresse e-mail</label><input id="loginEmail" type="email" autocomplete="username" placeholder="Adresse e-mail">
+<label for="loginPassword" style="margin-top:12px">Mot de passe</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Mot de passe">
+<button id="loginBtn" class="primary wide">Se connecter</button>
 <p id="loginError" class="notice"></p>
 </section>
 
+<section id="receptionLogin" class="panel hidden">
+<h2>Espace Accueil</h2>
+<label for="receptionEmail">Adresse e-mail</label><input id="receptionEmail" type="email" autocomplete="username" placeholder="Adresse e-mail">
+<label for="receptionPassword" style="margin-top:12px">Mot de passe</label><input id="receptionPassword" type="password" autocomplete="current-password" placeholder="Mot de passe">
+<button id="receptionLoginBtn" class="primary wide">Se connecter</button>
+<p id="receptionLoginError" class="notice"></p>
+</section>
+
 <section id="dashboard" class="panel hidden">
-<div class="toolbar"><h2 style="margin:0">إدارة الدعوات</h2><div class="actions"><button id="refreshBtn" class="secondary">تحديث</button><button id="logoutBtn" class="secondary">خروج</button></div></div>
-<p class="notice">يمكنك إنشاء دعوات جديدة، ونسخ روابطها، أو حذف أي دعوة سبق إرسالها. تنتهي صلاحية جميع الدعوات تلقائياً عند الموعد المحدد.</p>
+<div class="toolbar"><h2 style="margin:0">Gestion des invitations</h2><div class="actions"><button id="refreshBtn" class="secondary">Actualiser</button><button id="logoutBtn" class="secondary">Déconnexion</button></div></div>
+<p class="notice">Créez une invitation personnalisée pour chaque invité. Le QR code identifie uniquement l’invitation ; les accompagnants seront enregistrés à l’accueil.</p>
 <div class="grid" style="margin-top:16px">
-<div><label for="first">الاسم</label><input id="first" placeholder="اسم المدعو"></div>
-<div><label for="last">اللقب</label><input id="last" placeholder="لقب المدعو"></div>
-<div class="full"><label for="count">عدد الأفراد</label><input id="count" type="number" min="1" max="30" value="1"></div>
+<div><label for="firstName">Prénom</label><input id="firstName" placeholder="Prénom de l’invité"></div>
+<div><label for="lastName">Nom</label><input id="lastName" placeholder="Nom de l’invité"></div>
+<div class="full"><label for="guestCountInput">Nombre de personnes autorisées</label><input id="guestCountInput" type="number" min="1" max="30" value="1"></div>
 </div>
-<button id="createInvite" class="primary wide">إنشاء رابط دعوة خاص</button>
+<button id="createInvite" class="primary wide">Créer l’invitation et son QR code</button>
 <div id="createdResult" class="status hidden"></div>
-<div id="inviteList" class="admin-list"><div class="empty">جارٍ تحميل الدعوات…</div></div>
+<div id="inviteList" class="admin-list"><div class="empty">Chargement des invitations…</div></div>
+</section>
+
+<section id="receptionPanel" class="panel hidden">
+<div class="toolbar"><h2 style="margin:0">Accueil des invités</h2><button id="receptionLogoutBtn" class="secondary">Déconnexion</button></div>
+<p class="notice">Scannez le QR code de l’invitation. Vérifiez les informations, saisissez le nombre d’accompagnants présents, puis confirmez l’entrée.</p>
+<button id="startScan" class="primary wide">Activer la caméra et scanner le QR code</button>
+<button id="stopScan" class="secondary wide hidden">Arrêter la caméra</button>
+<div id="reader" class="hidden"></div>
+<div id="scanMessage" class="status hidden"></div>
+<div id="checkinResult" class="checkin-card hidden"></div>
 </section>
 
 <section id="invitation" class="invitation hidden">
-<div class="eyebrow">✦ دعوة خاصة ✦</div>
-<div class="envelope-wrap" id="envelopeButton" role="button" tabindex="0" aria-label="افتح الظرف">
+<div class="eyebrow">✦ INVITATION PRIVÉE ✦</div>
+<div class="envelope-wrap" id="envelopeButton" role="button" tabindex="0" aria-label="Ouvrir l’enveloppe">
 <div class="envelope" id="envelope">
-<div class="letter"><div style="font-size:28px;color:#a77a35">✧ ✦ ✧</div><h2>دعوة ليلة رأس السنة</h2><p>بكل المحبة والفرح، يسعدنا دعوتك</p><div class="guest" id="guestName"></div><p>لحضور احتفال استقبال العام الجديد</p><p><strong id="guestCount"></strong></p><p style="color:#946c2d;font-weight:bold;margin-top:9px">كل عام وأنتم بألف خير</p><div style="color:#a77a35">✧ ✦ ✧</div></div>
+<div class="letter"><div style="font-size:28px;color:#a77a35">✧ ✦ ✧</div><h2>Invitation au Réveillon</h2><p>C’est avec grand plaisir que nous vous invitons,</p><div class="guest" id="guestName"></div><p>à célébrer ensemble l’arrivée de la nouvelle année.</p><p><strong id="guestCount"></strong></p><p style="color:#946c2d;font-weight:bold;margin-top:9px">Nous vous souhaitons une merveilleuse année.</p><div style="color:#a77a35">✧ ✦ ✧</div></div>
 <div class="flap"></div><div class="seal">✦</div>
-</div></div><div id="hint" class="hint">اضغط على الظرف لفتح دعوتك وسماع النغمة الاحتفالية</div>
+</div></div><div id="hint" class="hint">Cliquez sur l’enveloppe pour découvrir votre invitation.</div>
 </section>
-<section id="expired" class="expired hidden"><div style="font-size:32px">✦</div><h2 style="color:#ffd9a1;margin:5px">انتهت صلاحية الدعوات</h2>نشكركم على اهتمامكم، لقد انتهى وقت استقبال الدعوات الخاصة باحتفال رأس السنة.<br>كل عام وأنتم بخير.</section>
-<section id="notFound" class="expired hidden">عذراً، هذه الدعوة غير موجودة أو تم إلغاؤها من الإدارة.</section>
-<footer>دعوات رأس السنة الميلادية 2027</footer>
+<section id="expired" class="expired hidden"><div style="font-size:32px">✦</div><h2 style="color:#ffd9a1;margin:5px">Les invitations ont expiré</h2>Nous vous remercions de votre intérêt. La période de validité des invitations pour le Réveillon est terminée.<br>Meilleurs vœux.</section>
+<section id="notFound" class="expired hidden">Désolé, cette invitation est introuvable ou a été annulée par l’administration.</section>
+<footer>Invitations · Réveillon 2027</footer>
 </main>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://unpkg.com/html5-qrcode"></script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { getFirestore, collection, doc, addDoc, getDoc, getDocs, deleteDoc, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getFirestore, collection, doc, addDoc, getDoc, getDocs, deleteDoc, query, orderBy, serverTimestamp, updateDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-/* استبدل القيم التالية بإعدادات مشروع Firebase الخاص بك */
 const firebaseConfig = {
   apiKey: "AIzaSyC4floTkGBFoZSd8W7iKN_3iJnKrO15jUg",
   authDomain: "new-year-invitation-2027.firebaseapp.com",
@@ -105,122 +152,124 @@ const firebaseConfig = {
   appId: "1:297521319280:web:56067a202f857c0bc5d3b5",
   measurementId: "G-KBM71RH8LE"
 };
-/* ضع UID حساب الإدارة بعد إنشاء مستخدم الإدارة في Firebase Authentication */
 const ADMIN_UID = "coBEXL41PHX4Zqnoi11foTVJdWf2";
-/* الموعد: 1 يناير 2027، الساعة 00:00 بتوقيت الجزائر (UTC+1) */
+const RECEPTION_UID = "3jiF8bTrq7UpIL2j2WodEwosECM2";
 const EXPIRES_AT = new Date("2026-12-31T23:00:00Z");
 const $ = id => document.getElementById(id);
 const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app);
-const isConfigured = !firebaseConfig.apiKey.startsWith("YOUR_") && !ADMIN_UID.startsWith("PASTE_");
-const params = new URLSearchParams(location.search), token = params.get("invite"), adminMode = params.has("admin") || !params.has("invite");
-let audioContext;
+const params = new URLSearchParams(location.search), token = params.get("invite");
+const isAdminRoute = params.has("admin"), isReceptionRoute = params.has("reception");
+let audioContext, scanner = null, scannedInvitation = null;
 
-function hideAll(){["creator","adminLogin","dashboard","invitation","expired","notFound"].forEach(id=>$(id).classList.add("hidden"))}
+function hideAll(){["adminLogin","receptionLogin","dashboard","receptionPanel","invitation","expired","notFound"].forEach(id=>$(id).classList.add("hidden"))}
 function showExpired(){hideAll();$("expired").classList.remove("hidden")}
 function expiredByClock(){return Date.now()>=EXPIRES_AT.getTime()}
+function inviteUrl(id){const u=new URL(location.href);u.search="";u.hash="";u.searchParams.set("invite",id);return u.toString()}
 function makeTone(){
-  try{
-    const C=window.AudioContext||window.webkitAudioContext;
-    if(!C)return;
-    audioContext=audioContext||new C();
-    if(audioContext.state==="suspended")audioContext.resume();
-    const now=audioContext.currentTime;
-    // نغمة احتفالية أصلية مولّدة محلياً، دون ملف موسيقي خارجي.
-    [[523.25,0,.34],[659.25,.16,.38],[783.99,.32,.48],[1046.5,.52,.75],[783.99,.72,.35],[1046.5,.92,.9]].forEach(([f,t,d])=>{
-      const osc=audioContext.createOscillator(), gain=audioContext.createGain();
-      osc.type="sine";osc.frequency.value=f;gain.gain.setValueAtTime(.0001,now+t);
-      gain.gain.exponentialRampToValueAtTime(.12,now+t+.025);
-      gain.gain.exponentialRampToValueAtTime(.0001,now+t+d);
-      osc.connect(gain);gain.connect(audioContext.destination);osc.start(now+t);osc.stop(now+t+d+.03);
-    });
-  }catch(e){console.warn("Audio unavailable",e)}
+ try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;audioContext=audioContext||new C();if(audioContext.state==="suspended")audioContext.resume();const now=audioContext.currentTime;
+ [[523.25,0,.34],[659.25,.16,.38],[783.99,.32,.48],[1046.5,.52,.75],[783.99,.72,.35],[1046.5,.92,.9]].forEach(([f,t,d])=>{const osc=audioContext.createOscillator(),gain=audioContext.createGain();osc.type="sine";osc.frequency.value=f;gain.gain.setValueAtTime(.0001,now+t);gain.gain.exponentialRampToValueAtTime(.12,now+t+.025);gain.gain.exponentialRampToValueAtTime(.0001,now+t+d);osc.connect(gain);gain.connect(audioContext.destination);osc.start(now+t);osc.stop(now+t+d+.03)})}catch(e){console.warn(e)}
 }
-function openEnvelope(){
-  if(expiredByClock()){showExpired();return}
-  $("envelope").classList.add("open");$("hint").textContent="نتمنى لك ليلة سعيدة وعاماً مليئاً بالفرح";makeTone();
-}
+function openEnvelope(){if(expiredByClock()){showExpired();return}$("envelope").classList.add("open");$("hint").textContent="Nous vous souhaitons une merveilleuse soirée et une année pleine de bonheur.";makeTone()}
 $("envelopeButton").addEventListener("click",openEnvelope);
 $("envelopeButton").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openEnvelope()}});
 
 async function showInvite(){
-  if(expiredByClock()){showExpired();return}
-  if(!token){hideAll();$("notFound").classList.remove("hidden");return}
-  try{
-    const snap=await getDoc(doc(db,"invitations",token));
-    if(expiredByClock()){showExpired();return}
-    if(!snap.exists()){hideAll();$("notFound").classList.remove("hidden");return}
-    const data=snap.data();
-    $("guestName").textContent=data.name;
-    $("guestCount").textContent="الدعوة تشمل "+data.count+" "+(data.count===1?"فرداً":"أفراد");
-    hideAll();$("invitation").classList.remove("hidden");
-  }catch(e){hideAll();$("notFound").classList.remove("hidden");console.error(e)}
+ if(expiredByClock()){showExpired();return}
+ if(!token){hideAll();$("notFound").classList.remove("hidden");return}
+ try{const snap=await getDoc(doc(db,"invitations",token));if(expiredByClock()){showExpired();return}
+ if(!snap.exists()){hideAll();$("notFound").classList.remove("hidden");return}
+ const data=snap.data();$("guestName").textContent=data.name||"ضيفنا الكريم";
+ $("guestCount").textContent="Invitation valable pour "+(data.count||1)+" "+((data.count||1)===1?"فرداً":"أفراد");
+ hideAll();$("invitation").classList.remove("hidden");
+ }catch(e){hideAll();$("notFound").classList.remove("hidden");console.error(e)}
 }
-function inviteUrl(id){const u=new URL(location.href);u.search="";u.hash="";u.searchParams.set("invite",id);return u.toString()}
+function renderQr(container,url,size=180){container.innerHTML="";new QRCode(container,{text:url,width:size,height:size,colorDark:"#071a16",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.H})}
 async function createInvitation(){
-  if(expiredByClock()){showExpired();return}
-  const first=$("first").value.trim(),last=$("last").value.trim(),count=Number($("count").value);
-  if(!first||!last||!Number.isInteger(count)||count<1||count>30){alert("يرجى إدخال الاسم واللقب وعدد أفراد صحيح من 1 إلى 30.");return}
-  const btn=$("createInvite");btn.disabled=true;btn.textContent="جارٍ إنشاء الدعوة…";
-  try{
-    const created=await addDoc(collection(db,"invitations"),{name:first+" "+last,count,createdAt:serverTimestamp()});
-    const url=inviteUrl(created.id);$("createdResult").classList.remove("hidden");
-    $("createdResult").replaceChildren();
-    const heading=document.createElement("strong");heading.textContent="تم إنشاء الدعوة بنجاح";heading.style.color="var(--gold)";
-    const link=document.createElement("a");link.className="link";link.href=url;link.textContent=url;
-    const actions=document.createElement("div");actions.className="actions";
-    const copy=document.createElement("button");copy.className="secondary";copy.textContent="نسخ الرابط";copy.onclick=()=>navigator.clipboard.writeText(url).then(()=>alert("تم نسخ الرابط"));
-    const share=document.createElement("button");share.className="secondary";share.textContent="مشاركة";share.onclick=()=>navigator.share?navigator.share({title:"دعوة رأس السنة",text:"هذه دعوتك الخاصة",url}):navigator.clipboard.writeText(url);
-    actions.append(copy,share);$("createdResult").append(heading,link,actions);
-    $("first").value="";$("last").value="";$("count").value="1";
-    await loadInvites();
-  }catch(e){alert("تعذر إنشاء الدعوة: "+e.message);console.error(e)}
-  finally{btn.disabled=false;btn.textContent="إنشاء رابط دعوة خاص"}
+ if(expiredByClock()){showExpired();return}
+ const first=$("firstName").value.trim(),last=$("lastName").value.trim(),count=Number($("guestCountInput").value);
+ if(!first||!last||!Number.isInteger(count)||count<1||count>30){alert("يرجى إدخال Prénom وNom وعدد personnes صحيح من 1 إلى 30.");return}
+ const btn=$("createInvite");btn.disabled=true;btn.textContent="Création de l’invitation…";
+ try{
+  const created=await addDoc(collection(db,"invitations"),{name:first+" "+last,count,createdAt:serverTimestamp(),checkedIn:false,companionCount:null,checkedInAt:null,checkedInBy:null});
+  const url=inviteUrl(created.id),result=$("createdResult");result.classList.remove("hidden");result.replaceChildren();
+  const heading=document.createElement("strong");heading.textContent="Invitation créée avec succès";heading.style.color="var(--gold)";
+  const link=document.createElement("a");link.className="link";link.href=url;link.textContent=url;
+  const qr=document.createElement("div");qr.id="qrPreview";
+  const actions=document.createElement("div");actions.className="actions";
+  const copy=document.createElement("button");copy.className="secondary";copy.textContent="Copier le lien";copy.onclick=()=>navigator.clipboard.writeText(url).then(()=>alert("تم Copier le lien"));
+  const share=document.createElement("button");share.className="secondary";share.textContent="Partager";share.onclick=()=>navigator.share?navigator.share({title:"دعوة رأس السنة",text:"هذه دعوتك الخاصة",url}):navigator.clipboard.writeText(url);
+  const download=document.createElement("button");download.className="secondary";download.textContent="Télécharger le QR code";download.onclick=()=>{const img=qr.querySelector("img");const canvas=qr.querySelector("canvas");const src=img?.src||canvas?.toDataURL();if(!src)return;const a=document.createElement("a");a.href=src;a.download="invitation-qr.png";a.click()};
+  actions.append(copy,share,download);result.append(heading,link,qr,actions);renderQr(qr,url,200);
+  $("firstName").value="";$("lastName").value="";$("guestCountInput").value="1";await loadInvites();
+ }catch(e){alert("تعذر إنشاء الدعوة: "+e.message);console.error(e)}
+ finally{btn.disabled=false;btn.textContent="Créer l’invitation et son QR code"}
 }
 $("createInvite").addEventListener("click",createInvitation);
 
 async function loadInvites(){
-  const area=$("inviteList");area.innerHTML='<div class="empty">جارٍ تحميل الدعوات…</div>';
-  try{
-    const snap=await getDocs(query(collection(db,"invitations"),orderBy("createdAt","desc")));
-    if(!snap.size){area.innerHTML='<div class="empty">لا توجد دعوات حالياً.</div>';return}
-    area.innerHTML="";
-    snap.forEach(s=>{
-      const d=s.data(),row=document.createElement("div");row.className="invite-row";
-      const info=document.createElement("div"),strong=document.createElement("strong"),small=document.createElement("small");
-      strong.textContent=d.name;small.textContent="عدد الأفراد: "+d.count;info.append(strong,small);
-      const actions=document.createElement("div");actions.className="actions";
-      const copy=document.createElement("button");copy.className="secondary";copy.textContent="نسخ الرابط";copy.onclick=()=>navigator.clipboard.writeText(inviteUrl(s.id)).then(()=>alert("تم نسخ الرابط"));
-      const del=document.createElement("button");del.className="danger";del.textContent="حذف الدعوة";del.onclick=async()=>{if(confirm("هل تريد حذف دعوة "+d.name+"؟ لن يعمل رابطها بعد الحذف.")){await deleteDoc(doc(db,"invitations",s.id));await loadInvites()}};
-      actions.append(copy,del);row.append(info,actions);area.append(row);
-    });
-  }catch(e){area.textContent="تعذر تحميل الدعوات: "+e.message;console.error(e)}
+ const area=$("inviteList");area.innerHTML='<div class="empty">Chargement des invitations…</div>';
+ try{const snap=await getDocs(query(collection(db,"invitations"),orderBy("createdAt","desc")));
+ if(!snap.size){area.innerHTML='<div class="empty">Aucune invitation pour le moment.</div>';return}
+ area.innerHTML="";
+ snap.forEach(s=>{const d=s.data(),row=document.createElement("div");row.className="invite-row";
+ const info=document.createElement("div"),strong=document.createElement("strong"),small=document.createElement("small");
+ strong.textContent=d.name||"Sans nom";small.textContent="Nombre de personnes : "+(d.count??"-")+" | Statut : "+(d.checkedIn?"Entrée enregistrée":"لم يEntrée enregistrée");info.append(strong,small);
+ const actions=document.createElement("div");actions.className="actions";
+ const copy=document.createElement("button");copy.className="secondary";copy.textContent="Copier le lien";copy.onclick=()=>navigator.clipboard.writeText(inviteUrl(s.id)).then(()=>alert("تم Copier le lien"));
+ const qrBtn=document.createElement("button");qrBtn.className="secondary";qrBtn.textContent="Afficher le QR code";qrBtn.onclick=()=>{const url=inviteUrl(s.id);const w=window.open("","_blank");if(!w){alert("اسمح بفتح النوافذ المنبثقة لAfficher le QR code");return}w.document.write('<title>رمز الدعوة</title><body style="font-family:Arial;text-align:center;padding:30px"><h2>'+String(d.name||"دعوة").replace(/[<>&"]/g,"")+'</h2><div id="q" style="display:inline-block"></div><p>دعوة رأس السنة 2027</p></body><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\/script><script>new QRCode(document.getElementById("q"),{text:'+JSON.stringify(url)+',width:240,height:240});<\/script>');w.document.close()};
+ const del=document.createElement("button");del.className="danger";del.textContent="Supprimer";del.onclick=async()=>{if(confirm("هل تريد Supprimer دعوة "+d.name+"؟ لن يعمل رابطها بعد الSupprimer.")){await deleteDoc(doc(db,"invitations",s.id));await loadInvites()}};
+ actions.append(copy,qrBtn,del);row.append(info,actions);area.append(row)});
+ }catch(e){area.textContent="Impossible de charger les invitations : "+e.message;console.error(e)}
 }
-$("loginBtn").addEventListener("click",async()=>{
-  $("loginError").textContent="";
-  try{await signInWithEmailAndPassword(auth,$("adminEmail").value,$("adminPassword").value)}
-  catch(e){$("loginError").textContent="تعذر تسجيل الدخول. تحقق من البريد وكلمة المرور."}
-});
-$("logoutBtn").addEventListener("click",()=>signOut(auth));
-$("refreshBtn").addEventListener("click",loadInvites);
+$("loginBtn").addEventListener("click",async()=>{const err=$("loginError");err.textContent="";try{await signInWithEmailAndPassword(auth,$("loginEmail").value,$("loginPassword").value)}catch(e){err.textContent="تعذر Se connecter. تحقق من البريد وMot de passe."}});
+$("receptionLoginBtn").addEventListener("click",async()=>{const err=$("receptionLoginError");err.textContent="";try{await signInWithEmailAndPassword(auth,$("receptionEmail").value,$("receptionPassword").value)}catch(e){err.textContent="تعذر Se connecter. تحقق من البريد وMot de passe."}});
+$("logoutBtn").addEventListener("click",()=>signOut(auth));$("receptionLogoutBtn").addEventListener("click",()=>{stopScanner();signOut(auth)});$("refreshBtn").addEventListener("click",loadInvites);
+
+function extractToken(raw){try{const u=new URL(raw);return u.searchParams.get("invite")}catch{return raw.trim()}}
+async function handleScan(decodedText){
+ stopScanner();$("scanMessage").classList.remove("hidden");$("scanMessage").textContent="Vérification de l’invitation…";$("checkinResult").classList.add("hidden");
+ const id=extractToken(decodedText);if(!id){$("scanMessage").textContent="QR code invalide.";return}
+ try{const snap=await getDoc(doc(db,"invitations",id));if(!snap.exists()){$("scanMessage").textContent="Cette invitation est introuvable ou a été annulée.";return}
+ const data=snap.data();scannedInvitation={id,data};
+ if(data.checkedIn){$("scanMessage").textContent="Cette invitation a déjà été utilisée pour enregistrer une entrée.";return}
+ const card=$("checkinResult");card.classList.remove("hidden");card.replaceChildren();
+ const title=document.createElement("h3");title.textContent="Invitation retrouvée";title.style.color="var(--gold)";
+ const details=document.createElement("p");details.textContent="Prénom de l’invité: "+data.name+" — Nombre autorisé : "+data.count;
+ const label=document.createElement("label");label.textContent="Nombre d’accompagnants présents";
+ const input=document.createElement("input");input.type="number";input.min="0";input.max="30";input.value="0";input.id="actualCompanions";
+ const note=document.createElement("p");note.className="notice";note.textContent="Saisissez uniquement le nombre d’accompagnants, sans compter le titulaire de l’invitation.";
+ const confirmBtn=document.createElement("button");confirmBtn.className="primary wide";confirmBtn.textContent="Confirmer l’entrée";
+ confirmBtn.onclick=async()=>{const companions=Number(input.value);if(!Number.isInteger(companions)||companions<0||companions>30){alert("Veuillez saisir un nombre entier compris entre 0 et 30.");return}
+ confirmBtn.disabled=true;try{await updateDoc(doc(db,"invitations",id),{companionCount:companions,checkedIn:true,checkedInAt:serverTimestamp(),checkedInBy:auth.currentUser.uid});$("scanMessage").textContent="تم Se connecter avec succès.";card.replaceChildren();const success=document.createElement("strong");success.textContent="Entrée confirmée pour "+data.name+" avec succès.";card.append(success,document.createElement("br"));const countText=document.createElement("span");countText.textContent="Nombre d’accompagnants enregistrés : "+companions;card.append(countText);scannedInvitation=null}catch(e){alert("تعذر Se connecter: "+e.message);confirmBtn.disabled=false;console.error(e)}};
+ card.append(title,details,label,input,note,confirmBtn);$("scanMessage").textContent="Invitation valide. Vérifiez les informations et enregistrez les accompagnants.";
+ }catch(e){$("scanMessage").textContent="Impossible de vérifier l’invitation : "+e.message;console.error(e)}
+}
+async function startScanner(){
+ if(expiredByClock()){showExpired();return}
+ if(!window.Html5Qrcode){alert("Impossible de charger le lecteur QR. Vérifiez votre connexion Internet.");return}
+ $("reader").classList.remove("hidden");$("startScan").classList.add("hidden");$("stopScan").classList.remove("hidden");
+ scanner=new Html5Qrcode("reader");
+ try{await scanner.start({facingMode:"environment"},{fps:10,qrbox:{width:250,height:250}},handleScan,()=>{})}
+ catch(e){$("scanMessage").classList.remove("hidden");$("scanMessage").textContent="Impossible d’activer la caméra. Autorisez son accès et ouvrez le site en HTTPS.";stopScanner();console.error(e)}
+}
+function stopScanner(){if(scanner){const current=scanner;scanner=null;current.stop().then(()=>current.clear()).catch(()=>{})}$("reader").classList.add("hidden");$("startScan").classList.remove("hidden");$("stopScan").classList.add("hidden")}
+$("startScan").addEventListener("click",startScanner);$("stopScan").addEventListener("click",stopScanner);
+
 onAuthStateChanged(auth,user=>{
-  if(!isConfigured){return}
-  if(adminMode){
-    hideAll();
-    if(user&&user.uid===ADMIN_UID){$("dashboard").classList.remove("hidden");loadInvites()}
-    else{$("adminLogin").classList.remove("hidden")}
-  }
+ if(token){showInvite();return}
+ if(isAdminRoute){
+  hideAll();if(user&&user.uid===ADMIN_UID){$("dashboard").classList.remove("hidden");loadInvites()}
+  else{$("adminLogin").classList.remove("hidden");if(user&&user.uid!==ADMIN_UID){$("loginError").textContent="هذا الحساب ليس حساب الإدارة. سجل الDéconnexion ثم استخدم حساب الإدارة."}}
+ }else if(isReceptionRoute){
+  hideAll();if(user&&user.uid===RECEPTION_UID){$("receptionPanel").classList.remove("hidden")}
+  else{$("receptionLogin").classList.remove("hidden");if(user&&user.uid!==RECEPTION_UID){$("receptionLoginError").textContent="هذا الحساب ليس حساب الاستقبال. سجل الDéconnexion ثم استخدم حساب الاستقبال."}}
+ }else{hideAll();$("notFound").classList.remove("hidden");$("notFound").textContent="Veuillez ouvrir votre invitation personnelle ou accéder à l’espace Administration ou Accueil."}
 });
-async function start(){
-  if(expiredByClock()){showExpired();return}
-  if(!isConfigured){
-    if(token){hideAll();$("notFound").classList.remove("hidden");$("notFound").textContent="الموقع لم يُربط بعد بإعدادات Firebase. على مالك الموقع إكمال الإعداد أولاً."}
-    else if(adminMode){hideAll();$("adminLogin").classList.remove("hidden");$("loginError").textContent="أكمل إعداد Firebase وUID الإدارة أولاً."}
-    else{hideAll();$("creator").classList.remove("hidden");$("createdResult").textContent="أكمل إعداد Firebase قبل إنشاء دعوات حقيقية."}
-    return;
-  }
-  if(token){await showInvite();return}
-  if(adminMode){hideAll();$("adminLogin").classList.remove("hidden");return}
-  hideAll();$("creator").classList.remove("hidden");
+function start(){
+ if(expiredByClock()){showExpired();return}
+ if(token){showInvite();return}
+ if(isAdminRoute||isReceptionRoute)return;
+ hideAll();$("notFound").classList.remove("hidden");$("notFound").textContent="Bienvenue. Utilisez le lien Administration, le lien Accueil ou votre invitation personnelle.";
 }
 start();
 </script>
