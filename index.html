@@ -94,6 +94,60 @@ button{border-radius:3px;letter-spacing:.045em;text-transform:none;font-size:12p
 footer{letter-spacing:.12em;text-transform:uppercase;font-size:9px}
 @media(max-width:620px){h1{font-size:38px}.envelope-wrap{height:250px}.letter h2{font-size:26px}}
 
+
+/* Palette or dégradé + carte légèrement agrandie */
+:root{
+  --gold:#f2d58a;
+  --cream:#fff9eb;
+  --red:#b88b3d;
+}
+.eyebrow,.hint,.link,label,h2,.countdown-title{color:#f2d58a}
+.panel,.event-detail,.countdown-panel,.checkin-card,.invite-row{
+  border-color:#d7ad5b99;
+}
+.primary{
+  background:linear-gradient(115deg,#fff0bd 0%,#e7c36f 38%,#c4943e 72%,#f7df9e 100%);
+  color:#30220d;
+  border:1px solid #f8e4ad;
+}
+.envelope{background:linear-gradient(135deg,#f2d58a,#b98232 52%,#f8e6ae)}
+.envelope:before{
+  background:linear-gradient(135deg,#fff0bd 0%,#e2bd68 38%,#b98232 72%,#f5dfa0 100%);
+}
+.flap{background:linear-gradient(135deg,#fff5d7 0%,#e7c575 48%,#bd8d3e 100%)}
+.seal{
+  background:radial-gradient(circle at 35% 30%,#fff0b9 0%,#d9ad54 48%,#946321 100%);
+  color:#503710;
+  border:2px solid #fff0bd;
+  box-shadow:0 4px 16px #0008,0 0 0 3px #d5ae62aa;
+}
+.letter{
+  left:4%;
+  right:4%;
+  top:4%;
+  height:92%;
+  padding:22px 16px;
+  background:linear-gradient(145deg,#fffef8 0%,#fff4d9 48%,#ead5a8 100%);
+  border:1px solid #d4ad62;
+}
+.letter h2{color:#a8792d}
+.guest{color:#8c6121}
+.envelope.open .letter{transform:translateY(-112px)}
+.count-unit{
+  border-color:#d7ad5b99;
+  background:linear-gradient(145deg,#241c0d,#0b1712);
+}
+.count-unit small{color:#f0d28a}
+.count-unit b{color:#fff0c3}
+.event-detail strong{color:#f2d58a}
+.invite-qr{border-color:#c69a48}
+.invite-qr h3{color:#9a6c27}
+#reader,#qrPreview{border-color:#d7ad5b}
+@media(max-width:620px){
+  .letter{left:4%;right:4%;top:4%;height:92%;padding:13px 9px}
+  .envelope.open .letter{transform:translateY(-94px)}
+}
+
 </style>
 </head>
 <body>
