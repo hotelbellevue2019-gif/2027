@@ -3,151 +3,150 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#071a16">
+<meta name="theme-color" content="#d2a846">
 <title>Invitation de Réveillon 2027</title>
 <style>
 @import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Montserrat:wght@400;500;600;700&display=swap");
-:root{--gold:#e9cb82;--cream:#fff7e6;--green:#071a16;--green2:#12372d;--red:#8c2830}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;color:var(--cream);font-family:Tahoma,Arial,sans-serif;background:radial-gradient(ellipse at top,#205344 0,#0b2921 42%,#04110e 100%);overflow-x:hidden}
-body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.22;background-image:radial-gradient(#f3d994 1px,transparent 1px);background-size:35px 35px}
-main{width:min(980px,92%);margin:auto;padding:28px 0 60px;position:relative}
-header{text-align:center;margin:10px 0 25px}.eyebrow{color:var(--gold);letter-spacing:2px;font-size:13px}
-h1{font-size:clamp(28px,5vw,46px);margin:9px 0;color:var(--cream);text-shadow:0 3px 20px #0008}
-.sub{color:#c2d2c9;line-height:1.9;margin:0}
-.panel{background:#ffffff0c;border:1px solid #e9cb8255;border-radius:22px;padding:clamp(18px,4vw,30px);box-shadow:0 20px 60px #0006;backdrop-filter:blur(9px);margin:16px 0}
-h2{color:var(--gold);font-size:21px;margin:0 0 18px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}label{display:block;color:var(--gold);font-size:14px;margin-bottom:8px}
-input{width:100%;padding:14px;border-radius:12px;border:1px solid #d9c17b66;background:#061b16;color:white;font:inherit;outline:none}
-input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #e9cb8222}.full{grid-column:1/-1}
-button{border:0;border-radius:12px;padding:13px 18px;font:inherit;font-weight:bold;cursor:pointer;transition:.2s}
-button:hover{filter:brightness(1.08);transform:translateY(-1px)}button:disabled{opacity:.5;cursor:not-allowed;transform:none}
-.primary{background:linear-gradient(135deg,#f3dfa8,#c49a48);color:#17251c}.secondary{background:#ffffff12;border:1px solid #e9cb8277;color:var(--cream)}.danger{background:#76252b;color:#fff}
-.wide{width:100%;margin-top:17px}.notice{color:#c8d6cf;font-size:13px;line-height:1.8}
-.hidden{display:none!important}.status{padding:13px;border-radius:12px;margin-top:12px;background:#071a16;border:1px solid #e9cb8255;line-height:1.8;overflow-wrap:anywhere}
+:root{
+  --gold:#7a5314;          /* or antique : titres et libellés sur fond clair */
+  --gold-light:#f6e3a1;    /* or clair : chiffres, reflets */
+  --gold-mid:#d4a944;
+  --gold-deep:#a97c28;
+  --champagne:#f4e6c4;
+  --champagne2:#e6d29f;
+  --cream:#fffaf0;
+  --ink:#2e2106;           /* brun foncé : texte principal */
+  --ink-soft:#5a4519;
+  --wax:#a3222c;
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:'Montserrat',Tahoma,Arial,sans-serif;letter-spacing:.01em;overflow-x:hidden;
+  background:
+   radial-gradient(ellipse at 50% -10%,#fff1bd 0,#f0d283 28%,#d2a846 62%,#9c7122 100%) fixed;
+  background-color:#d2a846}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.35;
+  background-image:radial-gradient(#fff6cf 1px,transparent 1.2px);background-size:34px 34px}
+body:after{content:"";position:fixed;inset:0;pointer-events:none;
+  background:linear-gradient(115deg,transparent 30%,#ffffff26 45%,transparent 58%),radial-gradient(ellipse at 50% 120%,#5a3c0a55,transparent 60%)}
+main{width:min(1040px,92%);margin:auto;padding:34px 0 60px;position:relative;z-index:1}
+header{text-align:center;margin:14px 0 32px}
+.eyebrow{color:#5f410d;letter-spacing:3px;font-size:11px;font-weight:600}
+h1,h2,.letter h2{font-family:'Cormorant Garamond',Georgia,serif;letter-spacing:.02em}
+h1{font-size:clamp(38px,6vw,62px);font-weight:700;margin:9px 0;color:#2e2106;text-shadow:0 2px 0 #fff3c4,0 6px 24px #6b480e55}
+.sub{font-size:13px;letter-spacing:.04em;color:#47340c;line-height:1.9;margin:0}
+.panel{background:linear-gradient(145deg,#fffaf0ee,#fbefcfdd);border:1px solid #b88a35;border-radius:4px;padding:clamp(18px,4vw,30px);box-shadow:0 25px 70px #4a31087a,inset 0 0 0 4px #fffaf0,inset 0 0 0 5px #d9b86c88;margin:16px 0;color:var(--ink)}
+h2{color:var(--gold);font-size:27px;font-weight:700;margin:0 0 18px;letter-spacing:.025em}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+label{display:block;color:var(--gold);font-size:12px;font-weight:600;letter-spacing:.03em;margin-bottom:8px}
+input{width:100%;padding:14px;border-radius:3px;border:1px solid #c9a24b;background:#fffdf6;color:var(--ink);font:inherit;outline:none}
+input::placeholder{color:#9b8556}
+input:focus{border-color:var(--gold-deep);box-shadow:0 0 0 3px #d4a94455}
+.full{grid-column:1/-1}
+button{border:0;border-radius:3px;padding:13px 18px;font:inherit;font-weight:bold;font-size:12px;letter-spacing:.045em;cursor:pointer;transition:.2s}
+button:hover{filter:brightness(1.08);transform:translateY(-1px)}
+button:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.primary{background:linear-gradient(120deg,#4a3410,#2e2106);color:var(--gold-light);border:1px solid #e0bd68;box-shadow:0 7px 22px #3a28084d}
+.secondary{background:#fffdf6;border:1px solid #b88a35;color:#4a3410}
+.danger{background:#7e1f27;color:#fff}
+.wide{width:100%;margin-top:17px}
+.notice{color:#5a4519;font-size:13px;line-height:1.8}
+.hidden{display:none!important}
+.status{padding:13px;border-radius:4px;margin-top:12px;background:#fffdf6;border:1px solid #c9a24b;color:var(--ink);line-height:1.8;overflow-wrap:anywhere}
 .link{direction:ltr;text-align:left;display:block;color:var(--gold);overflow-wrap:anywhere;margin:8px 0}
-.toolbar{display:flex;gap:9px;flex-wrap:wrap;align-items:center;justify-content:space-between}.toolbar .actions,.actions{display:flex;gap:8px;flex-wrap:wrap}
-.admin-list{display:grid;gap:10px;margin-top:14px}.invite-row{padding:14px;border:1px solid #e9cb8244;border-radius:14px;background:#071a1688;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-.invite-row small{display:block;color:#c2d2c9;margin-top:5px}.empty{text-align:center;color:#c2d2c9;padding:20px}
-.invitation{text-align:center;margin-top:20px}.envelope-wrap{perspective:1100px;margin:22px auto 10px;width:min(460px,100%);height:290px;cursor:pointer}
-.envelope{position:relative;width:100%;height:100%;background:#b98a43;border-radius:8px;box-shadow:0 25px 60px #0009;overflow:visible}
-.envelope:before{content:"";position:absolute;inset:0;background:linear-gradient(145deg,#e7cb82,#91642b);clip-path:polygon(0 0,50% 58%,100% 0,100% 100%,0 100%);z-index:3;border-radius:8px}
-.flap{position:absolute;inset:0;background:linear-gradient(145deg,#f6e2a8,#b8873c);clip-path:polygon(0 0,100% 0,50% 58%);transform-origin:top;transition:transform 1s ease;z-index:4;filter:drop-shadow(0 4px 3px #0005)}
-.seal{position:absolute;z-index:5;left:50%;top:49%;transform:translate(-50%,-50%);width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#a43b42,#651c26);color:#f9e4aa;border:2px solid #f2d990;font-size:25px;box-shadow:0 4px 15px #0007;transition:opacity .4s}
-.letter{position:absolute;left:6%;right:6%;top:7%;height:85%;background:linear-gradient(145deg,#fff9e9,#f1dfb9);color:#17372d;border-radius:5px;padding:20px 14px;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:transform 1s ease;z-index:2;box-shadow:0 3px 18px #0004}
-.letter h2{color:#946c2d;margin:5px 0 9px;font-size:25px}.letter p{line-height:1.8;margin:5px 0}.guest{font-size:21px;font-weight:bold;color:#80591f}
-.envelope.open .flap{transform:rotateX(180deg);z-index:1}.envelope.open .seal{opacity:0}.envelope.open .letter{transform:translateY(-105px);z-index:5}
-.hint{color:var(--gold);font-size:13px}.expired{border:1px solid #d98b8b;background:#39191c;color:#ffe4e4;border-radius:18px;padding:24px;text-align:center;line-height:2}
-footer{text-align:center;color:#9fb3a8;font-size:12px;margin-top:30px}
-#qrPreview{background:white;padding:12px;border-radius:12px;display:inline-block;margin:12px auto}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.toolbar .actions,.actions{display:flex;gap:8px;flex-wrap:wrap}
+.admin-list{display:grid;gap:10px;margin-top:14px}
+.invite-row{padding:14px;border:1px solid #c9a24b88;border-radius:4px;background:linear-gradient(110deg,#fffdf6,#fbf0d4);display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;color:var(--ink)}
+.invite-row small{display:block;color:#5a4519;margin-top:5px}
+.empty{text-align:center;color:#5a4519;padding:20px}
+.invitation{text-align:center;margin-top:20px}
+.hint{color:#4a3410;font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:600}
+.expired{border:1px solid #d98b8b;background:#39191c;color:#ffe4e4;border-radius:12px;padding:24px;text-align:center;line-height:2}
+footer{text-align:center;color:#4a3410;font-size:9px;letter-spacing:.12em;text-transform:uppercase;margin-top:30px}
+
+/* ===== Enveloppe champagne & or ===== */
+.envelope-wrap{perspective:1100px;margin:30px auto 18px;width:min(480px,100%);height:300px;cursor:pointer}
+.envelope{position:relative;width:100%;height:100%;border-radius:3px;overflow:visible;
+  background:linear-gradient(135deg,#f7ebcb,#e3cd98 55%,#f3e4bd);
+  box-shadow:0 30px 70px #3a2808aa,0 0 0 1px #c49a45,inset 0 0 0 4px #fff4d2}
+.envelope:before{content:"";position:absolute;inset:0;z-index:3;border-radius:3px;
+  background:linear-gradient(135deg,#fbf1d4 0%,#ecd9a6 45%,#dcc283 75%,#f4e5bb 100%);
+  clip-path:polygon(0 0,50% 58%,100% 0,100% 100%,0 100%)}
+.flap{position:absolute;inset:0;z-index:4;transform-origin:top;transition:transform 1s ease;
+  background:linear-gradient(135deg,#fff6dc 0%,#efdcab 50%,#d8bb73 100%);
+  clip-path:polygon(0 0,100% 0,50% 58%);filter:drop-shadow(0 4px 3px #5a3c0a66)}
+.flap:after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,transparent 40%,#c9a24b55 50%,transparent 60%)}
+/* Ceau de cire rouge au centre, cadre doré */
+.seal{position:absolute;z-index:5;left:50%;top:56%;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:50%;
+  display:grid;place-items:center;font-size:26px;color:#f6dc8e;
+  background:radial-gradient(circle at 35% 30%,#d4505a 0%,#a3222c 52%,#5e0f18 100%);
+  border:3px solid #e8c66a;
+  box-shadow:0 5px 16px #000a,0 0 0 2px #8f6521,inset 0 0 0 4px #7d141e,inset 0 2px 6px #ffb0b455;
+  text-shadow:0 1px 2px #3a0509;transition:opacity .4s}
+.letter{position:absolute;left:4%;right:4%;top:4%;height:92%;padding:22px 16px;z-index:2;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:linear-gradient(145deg,#fffef9 0%,#fff8e6 55%,#fbefd0 100%);
+  color:#2e2106;border:1px solid #d4ad62;border-radius:3px;box-shadow:0 8px 28px #3b2b1240;transition:transform 1s ease}
+.letter h2{color:#a8792d;margin:5px 0 9px;font-size:32px}
+.letter p{line-height:1.8;margin:5px 0;font-size:12px;letter-spacing:.025em;color:#3d2e10}
+.guest{font-family:'Cormorant Garamond',Georgia,serif;font-size:28px;font-weight:bold;color:#8c6121}
+.envelope.open .flap{transform:rotateX(180deg);z-index:1}
+.envelope.open .seal{opacity:0}
+.envelope.open .letter{transform:translateY(-112px);z-index:5}
+
+#qrPreview{background:white;padding:12px;border:1px solid #c9a24b;border-radius:3px;display:inline-block;margin:12px auto}
 #qrPreview img,#qrPreview canvas{display:block;margin:auto}
 .event-details{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:24px 0}
-.event-detail{padding:16px 10px;border:1px solid #d9b86c66;background:linear-gradient(145deg,#ffffff10,#ffffff04);text-align:center}
-.event-detail strong{display:block;color:var(--gold);font-family:'Cormorant Garamond',Georgia,serif;font-size:20px;margin-bottom:5px}
-.event-detail span{font-size:11px;color:#e5e2d7;letter-spacing:.04em}
-.countdown-panel{padding:22px 14px;margin:20px 0;border:1px solid #d9b86c88;background:linear-gradient(145deg,#ffffff12,#ffffff04);text-align:center}
-.countdown-title{color:var(--gold);font-family:'Cormorant Garamond',Georgia,serif;font-size:26px;margin-bottom:14px}
+.event-detail{padding:16px 10px;border:1px solid #b88a35;background:linear-gradient(145deg,#fffaf0ee,#f9ecc8dd);text-align:center;box-shadow:inset 0 0 0 3px #fffaf0,inset 0 0 0 4px #d9b86c88}
+.event-detail strong{display:block;color:var(--gold);font-family:'Cormorant Garamond',Georgia,serif;font-size:22px;margin-bottom:5px}
+.event-detail span{font-size:11px;color:#4a3a14;letter-spacing:.06em}
+.countdown-panel{padding:22px 14px;margin:20px 0;border:1px solid #b88a35;background:linear-gradient(145deg,#fffaf0ee,#f9ecc8dd);text-align:center;box-shadow:inset 0 0 0 3px #fffaf0,inset 0 0 0 4px #d9b86c88}
+.countdown-title{color:var(--gold);font-family:'Cormorant Garamond',Georgia,serif;font-size:26px;font-weight:700;margin-bottom:14px}
 .countdown{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;direction:ltr}
-.count-unit{min-width:66px;padding:12px 8px;border:1px solid #d9b86c55;background:#061711}
-.count-unit b{display:block;font-size:27px;color:#fff3d0;font-variant-numeric:tabular-nums}
-.count-unit small{font-size:9px;color:#d9b86c;letter-spacing:.1em;text-transform:uppercase}
-.invite-qr{margin:24px auto 10px;padding:20px 14px;background:#fff;color:#17372d;width:min(320px,100%);border:3px double #d9b86c;text-align:center}
-.invite-qr h3{font-family:'Cormorant Garamond',Georgia,serif;font-size:25px;margin:0 0 8px;color:#80591f}
+.count-unit{min-width:66px;padding:12px 8px;border:1px solid #e0bd68;background:linear-gradient(145deg,#4a3410,#2a1d05)}
+.count-unit b{display:block;font-size:27px;color:#fff0c3;font-variant-numeric:tabular-nums}
+.count-unit small{font-size:9px;color:#f0d28a;letter-spacing:.1em;text-transform:uppercase}
+.invite-qr{margin:24px auto 10px;padding:20px 14px;background:#fff;color:#2e2106;width:min(320px,100%);border:3px double #c69a48;text-align:center;box-shadow:0 14px 40px #4a31086a}
+.invite-qr h3{font-family:'Cormorant Garamond',Georgia,serif;font-size:25px;margin:0 0 8px;color:#9a6c27}
 #guestQr{display:inline-block;padding:8px;background:white}
 #guestQr img,#guestQr canvas{display:block;width:190px;height:190px}
 .invite-qr p{font-size:10px;line-height:1.6;color:#4c493e;margin:8px 0 0}
-@media(max-width:620px){.event-details{grid-template-columns:1fr}.count-unit{min-width:60px}.count-unit b{font-size:23px}}
-#reader{width:100%;max-width:520px;margin:15px auto;border-radius:14px;overflow:hidden;background:#fff}
-.checkin-card{border:1px solid #e9cb8277;background:#071a1688;border-radius:15px;padding:16px;margin-top:15px;line-height:1.9}
-@media(max-width:620px){.grid{grid-template-columns:1fr}.full{grid-column:auto}.envelope-wrap{height:245px}.letter{padding:12px 8px}.letter h2{font-size:21px}.invite-row{align-items:flex-start}}
-
-/* Finition française haut de gamme */
-:root{--gold:#d9b86c;--cream:#fffaf0;--green:#061510;--green2:#102b22;--red:#8c2830}
-body{font-family:'Montserrat',Tahoma,Arial,sans-serif;background:radial-gradient(ellipse at 50% -10%,#315c49 0,#102c22 38%,#030b08 100%);letter-spacing:.01em}
-main{width:min(1040px,92%);padding-top:34px}
-header{margin:14px 0 32px}
-.eyebrow{font-family:'Montserrat',sans-serif;letter-spacing:3px;font-size:11px;color:#e5c987}
-h1,h2,.letter h2{font-family:'Cormorant Garamond',Georgia,serif;letter-spacing:.02em}
-h1{font-size:clamp(38px,6vw,62px);font-weight:600;letter-spacing:.025em;text-shadow:0 5px 30px #0009}
-.sub{font-size:13px;letter-spacing:.04em;color:#d0d9d1}
-.panel{background:linear-gradient(145deg,#ffffff12,#ffffff05);border:1px solid #d9b86c66;border-radius:4px;box-shadow:0 25px 75px #0008;backdrop-filter:blur(14px)}
-h2{font-size:27px;font-weight:600;letter-spacing:.025em}
-label{letter-spacing:.03em;font-size:12px}
-input{border-radius:3px;background:#061711;border-color:#d9b86c55}
-button{border-radius:3px;letter-spacing:.045em;text-transform:none;font-size:12px}
-.primary{background:linear-gradient(120deg,#f4e2b4,#d4b36c 55%,#a9823e);box-shadow:0 7px 22px #0004}
-.secondary{border-color:#d9b86c77;background:#ffffff0b}
-.danger{border-radius:3px}
-.status,.invite-row,.checkin-card{border-radius:4px;border-color:#d9b86c55}
-.invite-row{background:linear-gradient(110deg,#ffffff0c,#ffffff04)}
-.envelope-wrap{width:min(480px,100%);height:300px;margin:30px auto 18px}
-.envelope{border-radius:3px;box-shadow:0 30px 80px #000a}
-.envelope:before{background:linear-gradient(145deg,#f0d99c,#bd9146 55%,#87602d)}
-.flap{background:linear-gradient(145deg,#fff0c8,#d7b16a 65%,#a87b3a)}
-.letter{background:linear-gradient(145deg,#fffdf6,#f0e3c7);box-shadow:0 8px 28px #3b2b1240}
-.letter h2{font-size:32px;font-weight:700;letter-spacing:.02em}
-.letter p{font-size:12px;letter-spacing:.025em}
-.guest{font-family:'Cormorant Garamond',Georgia,serif;font-size:28px;color:#80591f}
-.seal{background:radial-gradient(circle,#a43b42,#651c26);border-color:#f4dfa1}
-.hint{font-size:11px;letter-spacing:.08em;text-transform:uppercase}
-#reader{border:2px solid #d9b86c;border-radius:4px}
-#qrPreview{border:1px solid #d9b86c;border-radius:3px}
-footer{letter-spacing:.12em;text-transform:uppercase;font-size:9px}
-@media(max-width:620px){h1{font-size:38px}.envelope-wrap{height:250px}.letter h2{font-size:26px}}
-
-
-/* Palette or dégradé + carte légèrement agrandie */
-:root{
-  --gold:#f2d58a;
-  --cream:#fff9eb;
-  --red:#b88b3d;
-}
-.eyebrow,.hint,.link,label,h2,.countdown-title{color:#f2d58a}
-.panel,.event-detail,.countdown-panel,.checkin-card,.invite-row{
-  border-color:#d7ad5b99;
-}
-.primary{
-  background:linear-gradient(115deg,#fff0bd 0%,#e7c36f 38%,#c4943e 72%,#f7df9e 100%);
-  color:#30220d;
-  border:1px solid #f8e4ad;
-}
-.envelope{background:linear-gradient(135deg,#f2d58a,#b98232 52%,#f8e6ae)}
-.envelope:before{
-  background:linear-gradient(135deg,#fff0bd 0%,#e2bd68 38%,#b98232 72%,#f5dfa0 100%);
-}
-.flap{background:linear-gradient(135deg,#fff5d7 0%,#e7c575 48%,#bd8d3e 100%)}
-.seal{
-  background:radial-gradient(circle at 35% 30%,#fff0b9 0%,#d9ad54 48%,#946321 100%);
-  color:#503710;
-  border:2px solid #fff0bd;
-  box-shadow:0 4px 16px #0008,0 0 0 3px #d5ae62aa;
-}
-.letter{
-  left:4%;
-  right:4%;
-  top:4%;
-  height:92%;
-  padding:22px 16px;
-  background:linear-gradient(145deg,#fffef8 0%,#fff4d9 48%,#ead5a8 100%);
-  border:1px solid #d4ad62;
-}
-.letter h2{color:#a8792d}
-.guest{color:#8c6121}
-.envelope.open .letter{transform:translateY(-112px)}
-.count-unit{
-  border-color:#d7ad5b99;
-  background:linear-gradient(145deg,#241c0d,#0b1712);
-}
-.count-unit small{color:#f0d28a}
-.count-unit b{color:#fff0c3}
-.event-detail strong{color:#f2d58a}
-.invite-qr{border-color:#c69a48}
-.invite-qr h3{color:#9a6c27}
-#reader,#qrPreview{border-color:#d7ad5b}
+#reader{width:100%;max-width:520px;margin:15px auto;border:2px solid #c9a24b;border-radius:4px;overflow:hidden;background:#fff}
+.checkin-card{border:1px solid #c9a24b;background:#fffdf6;border-radius:4px;padding:16px;margin-top:15px;line-height:1.9;color:var(--ink)}
 @media(max-width:620px){
-  .letter{left:4%;right:4%;top:4%;height:92%;padding:13px 9px}
+  .event-details{grid-template-columns:1fr}
+  .count-unit{min-width:60px}.count-unit b{font-size:23px}
+  .grid{grid-template-columns:1fr}.full{grid-column:auto}
+  h1{font-size:38px}
+  .envelope-wrap{height:250px}
+  .letter{padding:13px 9px}.letter h2{font-size:26px}
   .envelope.open .letter{transform:translateY(-94px)}
+  .invite-row{align-items:flex-start}
+  .seal{width:56px;height:56px;font-size:22px}
 }
 
+
+/* ===== Message de bienvenue (après enregistrement de l'entrée) ===== */
+.welcome{text-align:center;margin-top:20px}
+.welcome-card{width:min(560px,100%);margin:24px auto 10px;padding:38px 24px 30px;color:#2e2106;
+  background:linear-gradient(145deg,#fffef9 0%,#fff8e6 55%,#fbefd0 100%);
+  border:1px solid #c49a45;box-shadow:0 25px 70px #4a31087a,inset 0 0 0 6px #fffaf0,inset 0 0 0 7px #d4ad62;border-radius:3px}
+.welcome-card h2{font-size:clamp(38px,8vw,56px);margin:14px 0 6px;color:#a8792d}
+.welcome-card p{line-height:1.9;font-size:14px;color:#3d2e10;margin:10px auto;max-width:440px}
+.welcome-card .guest{margin:6px 0 14px}
+.welcome-card .orn{color:#a77a35;font-size:26px;margin-top:14px}
+.welcome-card .wax{width:64px;height:64px;margin:0 auto;border-radius:50%;display:grid;place-items:center;font-size:26px;color:#f6dc8e;
+  background:radial-gradient(circle at 35% 30%,#d4505a 0%,#a3222c 52%,#5e0f18 100%);border:3px solid #e8c66a;
+  box-shadow:0 5px 16px #0007,0 0 0 2px #8f6521,inset 0 0 0 4px #7d141e,inset 0 2px 6px #ffb0b455}
+.phone-line{display:block;direction:ltr;text-align:left}
+
+/* ===== Statistiques, onglets et historique (admin) ===== */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:18px 0 6px}
+.stat{padding:14px 8px;text-align:center;border:1px solid #e0bd68;background:linear-gradient(145deg,#4a3410,#2a1d05);border-radius:3px}
+.stat b{display:block;font-size:26px;color:#fff0c3;font-variant-numeric:tabular-nums}
+.stat small{display:block;margin-top:4px;font-size:10px;color:#f0d28a;letter-spacing:.08em;text-transform:uppercase}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 4px}
+.tabs button{flex:1;min-width:150px}
 </style>
 </head>
 <body>
@@ -173,22 +172,28 @@ footer{letter-spacing:.12em;text-transform:uppercase;font-size:9px}
 <section id="dashboard" class="panel hidden">
 <div class="toolbar"><h2 style="margin:0">Gestion des invitations</h2><div class="actions"><button id="refreshBtn" class="secondary">Actualiser</button><button id="logoutBtn" class="secondary">Déconnexion</button></div></div>
 <p class="notice">Créez une invitation personnalisée pour chaque invité. Le QR code identifie uniquement l’invitation ; les accompagnants seront enregistrés à l’accueil.</p>
+<div id="adminStats" class="stats"></div>
 <div class="grid" style="margin-top:16px">
 <div><label for="firstName">Prénom</label><input id="firstName" placeholder="Prénom de l’invité"></div>
 <div><label for="lastName">Nom</label><input id="lastName" placeholder="Nom de l’invité"></div>
-<div><label for="guestAdultsInput">Adultes</label><input id="guestAdultsInput" type="number" min="0" max="30" value="1"></div>
-<div><label for="guestChildrenInput">Enfants</label><input id="guestChildrenInput" type="number" min="0" max="30" value="0"></div>
-<div class="full"><label for="guestBabiesInput">Bébés</label><input id="guestBabiesInput" type="number" min="0" max="30" value="0"></div>
+<div class="full"><label for="guestPhone">Numéro de téléphone</label><input id="guestPhone" type="tel" inputmode="tel" autocomplete="off" placeholder="Ex. 0550 00 00 00"></div>
+<div class="full"><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
+<div><label for="guestAdults">Adultes</label><input id="guestAdults" type="number" min="1" max="30" value="1"></div>
+<div><label for="guestChildren">Enfants</label><input id="guestChildren" type="number" min="0" max="30" value="0"></div>
+<div><label for="guestBabies">Bébés</label><input id="guestBabies" type="number" min="0" max="30" value="0"></div>
+</div></div>
 </div>
-<p class="notice">Le total des personnes est calculé automatiquement à partir des trois catégories.</p>
 <button id="createInvite" class="primary wide">Créer l’invitation et son QR code</button>
 <div id="createdResult" class="status hidden"></div>
+<div class="actions" style="margin-top:18px"><button id="printListBtn" class="primary" type="button">Imprimer la liste des invités</button><button id="csvListBtn" class="secondary" type="button">Exporter en Excel (CSV)</button></div>
+<div class="tabs"><button id="tabActive" class="primary" type="button">Invitations (<span id="cntActive">0</span>)</button><button id="tabHistory" class="secondary" type="button">Historique des annulations (<span id="cntHistory">0</span>)</button></div>
 <div id="inviteList" class="admin-list"><div class="empty">Chargement des invitations…</div></div>
+<div id="historyList" class="admin-list hidden"></div>
 </section>
 
 <section id="receptionPanel" class="panel hidden">
 <div class="toolbar"><h2 style="margin:0">Accueil des invités</h2><button id="receptionLogoutBtn" class="secondary">Déconnexion</button></div>
-<p class="notice">Scannez le QR code de l’invitation, vérifiez les quantités enregistrées par l’administration, puis confirmez simplement l’entrée. Vous ne pouvez pas modifier les nombres.</p>
+<p class="notice">Scannez le QR code de l’invitation. Vérifiez les informations, saisissez le nombre d’accompagnants présents, puis confirmez l’entrée.</p>
 <button id="startScan" class="primary wide">Activer la caméra et scanner le QR code</button>
 <button id="stopScan" class="secondary wide hidden">Arrêter la caméra</button>
 <div id="reader" class="hidden"></div>
@@ -225,6 +230,18 @@ footer{letter-spacing:.12em;text-transform:uppercase;font-size:9px}
 </div>
 <p class="notice">Une soirée d’exception, des instants précieux et le plaisir de célébrer ensemble le passage à la nouvelle année.</p>
 </section>
+<section id="welcome" class="welcome hidden">
+<div class="eyebrow">✦ BIENVENUE À L’HÔTEL BELLE VUE ✦</div>
+<div class="welcome-card">
+<div class="wax">✦</div>
+<h2>Bienvenue</h2>
+<div class="guest" id="welcomeName"></div>
+<p>Votre entrée a été enregistrée avec succès.</p>
+<p><strong id="welcomeCount"></strong></p>
+<p>Toute l’équipe de l’Hôtel Belle Vue Skikda est heureuse de vous accueillir et vous souhaite une merveilleuse soirée ainsi qu’une excellente année 2027.</p>
+<div class="orn">✧ ✦ ✧</div>
+</div>
+</section>
 <section id="expired" class="expired hidden"><div style="font-size:32px">✦</div><h2 style="color:#ffd9a1;margin:5px">Les invitations ont expiré</h2>Nous vous remercions de votre intérêt. La période de validité des invitations pour le Réveillon est terminée.<br>Meilleurs vœux.</section>
 <section id="notFound" class="expired hidden">Désolé, cette invitation est introuvable ou a été annulée par l’administration.</section>
 <footer>Invitations · Réveillon 2027</footer>
@@ -235,7 +252,7 @@ footer{letter-spacing:.12em;text-transform:uppercase;font-size:9px}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { getFirestore, collection, doc, addDoc, getDoc, getDocs, deleteDoc, query, orderBy, serverTimestamp, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getFirestore, collection, doc, addDoc, getDoc, getDocs, deleteDoc, query, orderBy, serverTimestamp, updateDoc, onSnapshot, limit } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyC4floTkGBFoZSd8W7iKN_3iJnKrO15jUg",
@@ -267,6 +284,18 @@ Nous serons ravis de vous accueillir le 31 décembre 2026 à partir de 20h00.
 
 Hôtel Belle Vue Skikda`;
 }
+function waNumber(raw){
+ let n=String(raw||"").replace(/[^\d+]/g,"");
+ if(n.startsWith("+"))n=n.slice(1);
+ else if(n.startsWith("00"))n=n.slice(2);
+ else if(n.startsWith("0"))n="213"+n.slice(1);
+ return n;
+}
+function sendWhatsApp(phone,url){
+ const n=waNumber(phone);
+ if(n.length<8){alert("Aucun numéro de téléphone valide pour cette invitation.");return}
+ window.open("https://wa.me/"+n+"?text="+encodeURIComponent(invitationMessage(url)),"_blank");
+}
 async function copyInvitationMessage(url){
  try{
   await navigator.clipboard.writeText(invitationMessage(url));
@@ -277,7 +306,7 @@ async function copyInvitationMessage(url){
  }
 }
 
-function hideAll(){["adminLogin","receptionLogin","dashboard","receptionPanel","invitation","expired","notFound"].forEach(id=>$(id).classList.add("hidden"))}
+function hideAll(){["adminLogin","receptionLogin","dashboard","receptionPanel","invitation","welcome","expired","notFound"].forEach(id=>$(id).classList.add("hidden"))}
 function showExpired(){hideAll();$("expired").classList.remove("hidden")}
 function expiredByClock(){return Date.now()>=EXPIRES_AT.getTime()}
 function inviteUrl(id){const u=new URL(location.href);u.search="";u.hash="";u.searchParams.set("invite",id);return u.toString()}
@@ -309,88 +338,252 @@ function startCountdown(){
 $("envelopeButton").addEventListener("click",openEnvelope);
 $("envelopeButton").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openEnvelope()}});
 
+let inviteUnsub=null;
+function showWelcome(data){
+ if(countdownInterval){clearInterval(countdownInterval);countdownInterval=null}
+ hideAll();$("welcome").classList.remove("hidden");
+ $("welcomeName").textContent=data.name||"Cher invité";
+ const total=1+(Number(data.companionCount)||0);
+ $("welcomeCount").textContent="Nombre de personnes enregistrées : "+total;
+}
+function watchCheckin(){
+ if(inviteUnsub){inviteUnsub();inviteUnsub=null}
+ inviteUnsub=onSnapshot(doc(db,"invitations",token),s=>{if(!s.exists()||s.data().cancelled){hideAll();$("notFound").classList.remove("hidden")}else if(s.data().checkedIn)showWelcome(s.data())},e=>console.warn(e));
+}
 async function showInvite(){
  if(expiredByClock()){showExpired();return}
  if(!token){hideAll();$("notFound").classList.remove("hidden");return}
  try{const snap=await getDoc(doc(db,"invitations",token));if(expiredByClock()){showExpired();return}
  if(!snap.exists()){hideAll();$("notFound").classList.remove("hidden");return}
- const data=snap.data();$("guestName").textContent=data.name||"Cher invité";
- const adults=Number.isInteger(data.adults)?data.adults:Number(data.count||1);
- const children=Number.isInteger(data.children)?data.children:0;
- const babies=Number.isInteger(data.babies)?data.babies:0;
- const total=Number.isInteger(data.count)?data.count:adults+children+babies;
- $("guestCount").textContent=`${total} personne(s) · ${adults} adulte(s), ${children} enfant(s), ${babies} bébé(s)`;
+ const data=snap.data();
+ if(data.cancelled){hideAll();$("notFound").classList.remove("hidden");return}
+ if(data.checkedIn){showWelcome(data);return}
+ $("guestName").textContent=data.name||"Cher invité";
+ $("guestCount").textContent="Invitation "+(data.number?fmtNum(data.number)+" — ":"")+"valable pour "+guestSummary(data);
  hideAll();$("invitation").classList.remove("hidden");
- $("guestQr").innerHTML="";renderQr($("guestQr"),inviteUrl(token),190);startCountdown();
+ $("guestQr").innerHTML="";renderQr($("guestQr"),inviteUrl(token),190);startCountdown();watchCheckin();
  }catch(e){hideAll();$("notFound").classList.remove("hidden");console.error(e)}
 }
 function renderQr(container,url,size=180){container.innerHTML="";new QRCode(container,{text:url,width:size,height:size,colorDark:"#071a16",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.H})}
+
+/* ===== Carte d'invitation de luxe : téléchargement et impression (admin) ===== */
+function qrCanvas(url,size){
+ const box=document.createElement("div");box.style.cssText="position:fixed;left:-9999px;top:0";document.body.appendChild(box);
+ new QRCode(box,{text:url,width:size,height:size,colorDark:"#1f1604",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.H});
+ const src=box.querySelector("canvas"),out=document.createElement("canvas");out.width=out.height=size;
+ out.getContext("2d").drawImage(src,0,0,size,size);box.remove();return out;
+}
+async function buildCard(d,id){
+ try{await Promise.all([document.fonts.load('700 80px "Cormorant Garamond"'),document.fonts.load('600 30px "Cormorant Garamond"'),document.fonts.load('600 28px Montserrat'),document.fonts.load('500 24px Montserrat')])}catch(e){}
+ const W=1240,H=1754,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
+ const SERIF='"Cormorant Garamond",Georgia,serif',SANS='Montserrat,Arial,sans-serif',CX=W/2;
+ x.textAlign="center";x.textBaseline="alphabetic";
+ const bg=x.createLinearGradient(0,0,W,H);bg.addColorStop(0,"#fffef9");bg.addColorStop(.5,"#fff6dd");bg.addColorStop(1,"#f4e3b6");x.fillStyle=bg;x.fillRect(0,0,W,H);
+ const gold=x.createLinearGradient(0,0,W,H);gold.addColorStop(0,"#f6e3a1");gold.addColorStop(.35,"#c49a45");gold.addColorStop(.65,"#f1d58b");gold.addColorStop(1,"#a97c28");
+ x.strokeStyle=gold;x.lineWidth=16;x.strokeRect(46,46,W-92,H-92);x.lineWidth=3;x.strokeRect(78,78,W-156,H-156);x.lineWidth=2;x.strokeRect(92,92,W-184,H-184);
+ const diamond=(cx,cy,r,fill)=>{x.beginPath();x.moveTo(cx,cy-r);x.lineTo(cx+r,cy);x.lineTo(cx,cy+r);x.lineTo(cx-r,cy);x.closePath();x.fillStyle=fill;x.fill()};
+ [[78,78],[W-78,78],[78,H-78],[W-78,H-78]].forEach(([a,b])=>diamond(a,b,22,gold));
+ const spaced=(txt,y,font,color,ls)=>{x.font=font;x.fillStyle=color;try{x.letterSpacing=(ls||0)+"px"}catch(e){}x.fillText(txt,CX+(ls||0)/2,y);try{x.letterSpacing="0px"}catch(e){}};
+ const fit=(txt,y,size,weight,family,fill,maxW)=>{let sz=size;do{x.font=weight+" "+sz+"px "+family;sz-=2}while(x.measureText(txt).width>maxW&&sz>30);x.fillStyle=fill;x.fillText(txt,CX,y)};
+ /* Sceau de cire rouge, cadre doré */
+ const sr=64,sy=215;
+ const wax=x.createRadialGradient(CX-20,sy-22,6,CX,sy,sr);wax.addColorStop(0,"#d4505a");wax.addColorStop(.55,"#a3222c");wax.addColorStop(1,"#5e0f18");
+ x.shadowColor="#0007";x.shadowBlur=18;x.shadowOffsetY=6;x.beginPath();x.arc(CX,sy,sr,0,7);x.fillStyle=wax;x.fill();x.shadowColor="transparent";
+ x.lineWidth=8;x.strokeStyle=gold;x.stroke();x.beginPath();x.arc(CX,sy,sr-14,0,7);x.lineWidth=3;x.strokeStyle="#7d141e";x.stroke();
+ diamond(CX,sy,26,"#f6dc8e");
+ spaced("INVITATION PRIVÉE"+(d.number?"  ·  "+fmtNum(d.number):""),335,"600 28px "+SANS,"#7a5314",9);
+ fit("Réveillon du Nouvel An",440,88,"700",SERIF,"#2e2106",900);
+ const g2=x.createLinearGradient(CX-200,0,CX+200,0);g2.addColorStop(0,"#a97c28");g2.addColorStop(.5,"#d9b45a");g2.addColorStop(1,"#a97c28");
+ x.font="700 170px "+SERIF;x.fillStyle=g2;x.fillText("2027",CX,590);
+ x.fillStyle=gold;x.fillRect(CX-260,640,200,3);x.fillRect(CX+60,640,200,3);diamond(CX,641,12,gold);
+ spaced("C’est avec grand plaisir que nous vous invitons",715,"500 28px "+SANS,"#3d2e10",1);
+ fit(d.name||"Cher invité",830,116,"700",SERIF,"#8c6121",900);
+ fit("Invitation valable pour "+guestSummary(d),895,28,"600",SANS,"#5a4519",960);
+ /* Détails de la soirée */
+ const cols=[["31.12.2026","DATE DE LA SOIRÉE"],["20h00","ACCUEIL DES INVITÉS"],["Hôtel Belle Vue","SKIKDA"]],cw=330,x0=CX-cw*1.5;
+ x.strokeStyle=gold;x.lineWidth=2;
+ cols.forEach((col,i)=>{const cx=x0+cw*i+cw/2;x.font="700 46px "+SERIF;x.fillStyle="#8c6121";x.textAlign="center";x.fillText(col[0],cx,1010);spaced2(col[1],cx,1050);
+  if(i>0){x.beginPath();x.moveTo(x0+cw*i,960);x.lineTo(x0+cw*i,1065);x.stroke()}});
+ function spaced2(txt,cx,y){x.font="500 19px "+SANS;x.fillStyle="#4a3a14";try{x.letterSpacing="3px"}catch(e){}x.fillText(txt,cx,y);try{x.letterSpacing="0px"}catch(e){}}
+ /* QR code */
+ const bx=CX-200,by=1110,bs=400;
+ x.fillStyle="#fff";x.fillRect(bx,by,bs,bs);x.strokeStyle=gold;x.lineWidth=6;x.strokeRect(bx,by,bs,bs);x.lineWidth=2;x.strokeRect(bx+14,by+14,bs-28,bs-28);
+ x.drawImage(qrCanvas(inviteUrl(id),320),bx+40,by+40,320,320);
+ spaced("Présentez ce QR code à l’accueil",1560,"600 24px "+SANS,"#5a4519",1);
+ fit("Hôtel Belle Vue Skikda",1625,44,"700",SERIF,"#8c6121",800);
+ return c;
+}
+function cardFileName(d){return "carte-invitation-"+String(d.name||"invite").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-zA-Z0-9]+/g,"-").replace(/^-|-$/g,"").toLowerCase()+".png"}
+async function downloadCard(d,id){
+ try{const c=await buildCard(d,id);c.toBlob(b=>{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=cardFileName(d);document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)},"image/png")}
+ catch(e){alert("Impossible de générer la carte : "+e.message);console.error(e)}
+}
+async function printCard(d,id){
+ const w=window.open("","_blank");
+ if(!w){alert("Autorisez les fenêtres pop-up pour imprimer la carte.");return}
+ w.document.write("<title>Carte d’invitation</title><body style='font-family:Arial;text-align:center;padding:40px'>Préparation de la carte…</body>");
+ try{
+  const src=(await buildCard(d,id)).toDataURL("image/png");
+  w.document.open();
+  w.document.write('<!DOCTYPE html><title>Carte d’invitation</title><style>@page{size:A5 portrait;margin:0}html,body{margin:0;background:#fff}img{display:block;width:148mm;height:210mm}@media screen{body{background:#ddd;text-align:center}img{margin:auto;max-width:100%;height:auto}}</style><img src="'+src+'" onload="setTimeout(function(){window.print()},300)">');
+  w.document.close();
+ }catch(e){w.close();alert("Impossible de générer la carte : "+e.message);console.error(e)}
+}
 async function createInvitation(){
  if(expiredByClock()){showExpired();return}
- const first=$("firstName").value.trim(),last=$("lastName").value.trim();
- const adults=Number($("guestAdultsInput").value),children=Number($("guestChildrenInput").value),babies=Number($("guestBabiesInput").value);
+ const first=$("firstName").value.trim(),last=$("lastName").value.trim(),phone=$("guestPhone").value.trim(),adults=Number($("guestAdults").value),children=Number($("guestChildren").value),babies=Number($("guestBabies").value);
+ const okNum=n=>Number.isInteger(n)&&n>=0&&n<=30;
+ if(!first||!last||!okNum(adults)||!okNum(children)||!okNum(babies)||adults<1){alert("Veuillez saisir le prénom, le nom et au moins 1 adulte (nombres de 0 à 30).");return}
  const count=adults+children+babies;
- if(!first||!last||![adults,children,babies].every(n=>Number.isInteger(n)&&n>=0&&n<=30)||count<1||count>30){alert("Veuillez saisir un nom et des nombres valides (total de 1 à 30 personnes).");return}
+ if(!/^[+0-9\s().-]{8,20}$/.test(phone)){alert("Veuillez saisir un numéro de téléphone valide.");return}
  const btn=$("createInvite");btn.disabled=true;btn.textContent="Création de l’invitation…";
  try{
-  const created=await addDoc(collection(db,"invitations"),{name:first+" "+last,adults,children,babies,count,createdAt:serverTimestamp(),checkedIn:false,checkedInAt:null,checkedInBy:null});
+  let number=21001;
+  try{const last=await getDocs(query(collection(db,"invitations"),orderBy("number","desc"),limit(1)));if(!last.empty)number=Math.max(21000,Number(last.docs[0].data().number)||0)+1}catch(e){console.warn(e)}
+  const created=await addDoc(collection(db,"invitations"),{number,name:first+" "+last,firstName:first,lastName:last,phone,adults,children,babies,count,cancelled:false,createdAt:serverTimestamp(),checkedIn:false,companionCount:null,checkedInAt:null,checkedInBy:null});
   const url=inviteUrl(created.id),result=$("createdResult");result.classList.remove("hidden");result.replaceChildren();
-  const heading=document.createElement("strong");heading.textContent="Invitation créée avec succès";heading.style.color="var(--gold)";
+  const heading=document.createElement("strong");heading.textContent="Invitation "+fmtNum(number)+" créée avec succès";heading.style.color="var(--gold)";
   const link=document.createElement("a");link.className="link";link.href=url;link.textContent=url;
   const qr=document.createElement("div");qr.id="qrPreview";
   const actions=document.createElement("div");actions.className="actions";
   const copy=document.createElement("button");copy.className="secondary";copy.textContent="Copier le lien";copy.onclick=()=>copyInvitationMessage(url);
   const share=document.createElement("button");share.className="secondary";share.textContent="Partager";share.onclick=()=>navigator.share?navigator.share({title:"Hôtel Belle Vue Skikda — Invitation 2027",text:invitationMessage(url)}):copyInvitationMessage(url);
   const download=document.createElement("button");download.className="secondary";download.textContent="Télécharger le QR code";download.onclick=()=>{const img=qr.querySelector("img");const canvas=qr.querySelector("canvas");const src=img?.src||canvas?.toDataURL();if(!src)return;const a=document.createElement("a");a.href=src;a.download="invitation-qr.png";a.click()};
-  actions.append(copy,share,download);result.append(heading,link,qr,actions);renderQr(qr,url,200);
-  $("firstName").value="";$("lastName").value="";$("guestAdultsInput").value="1";$("guestChildrenInput").value="0";$("guestBabiesInput").value="0";await loadInvites();
+  const cardInfo={number,name:first+" "+last,count,adults,children,babies,phone};
+  const printBtn=document.createElement("button");printBtn.className="primary";printBtn.textContent="Imprimer la carte";printBtn.onclick=()=>printCard(cardInfo,created.id);
+  const cardBtn=document.createElement("button");cardBtn.className="secondary";cardBtn.textContent="Télécharger la carte";cardBtn.onclick=()=>downloadCard(cardInfo,created.id);
+  const waBtn=document.createElement("button");waBtn.className="primary";waBtn.textContent="Envoyer par WhatsApp";waBtn.onclick=()=>sendWhatsApp(phone,url);
+  actions.append(waBtn,copy,share,download,printBtn,cardBtn);result.append(heading,link,qr,actions);renderQr(qr,url,200);
+  $("firstName").value="";$("lastName").value="";$("guestPhone").value="";$("guestAdults").value="1";$("guestChildren").value="0";$("guestBabies").value="0";await loadInvites();
  }catch(e){alert("تعذر إنشاء الدعوة: "+e.message);console.error(e)}
  finally{btn.disabled=false;btn.textContent="Créer l’invitation et son QR code"}
 }
 $("createInvite").addEventListener("click",createInvitation);
 
+/* ===== Liste complète des invités : impression et export ===== */
+let lastItems=[];
+function splitName(d){
+ if(d.firstName||d.lastName)return [d.firstName||"",d.lastName||""];
+ const t=String(d.name||"").trim(),i=t.indexOf(" ");
+ return i<0?[t,""]:[t.slice(0,i),t.slice(i+1)];
+}
+function guestRows(){
+ const act=lastItems.filter(i=>!i.d.cancelled).slice().reverse();
+ act.sort((a,b)=>(Number(a.d.number)||1e12)-(Number(b.d.number)||1e12));
+ return act.map(i=>{const [prenom,nom]=splitName(i.d),g=guestParts(i.d);return [i.d.number?fmtNum(i.d.number):"",nom,prenom,i.d.phone||"",g.a,g.c,g.b]});
+}
+const escHtml=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function printGuestList(){
+ const rows=guestRows();
+ if(!rows.length){alert("Aucune invitation active à imprimer.");return}
+ const w=window.open("","_blank");
+ if(!w){alert("Autorisez les fenêtres pop-up pour imprimer la liste.");return}
+ const body=rows.map(r=>"<tr><td class='n'>"+escHtml(r[0])+"</td><td>"+escHtml(r[1])+"</td><td>"+escHtml(r[2])+"</td><td class='t'>"+escHtml(r[3])+"</td><td class='c'>"+r[4]+"</td><td class='c'>"+r[5]+"</td><td class='c'>"+r[6]+"</td><td class='r'></td></tr>").join("");
+ const date=new Date().toLocaleDateString("fr-FR");
+ w.document.write('<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Liste des invités — Réveillon 2027</title><style>'
+ +'@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Montserrat:wght@400;600&display=swap");'
+ +'@page{size:A4;margin:14mm}*{box-sizing:border-box}html,body{margin:0;color:#2e2106;font-family:Montserrat,Arial,sans-serif;font-size:11px;-webkit-print-color-adjust:exact;print-color-adjust:exact}'
+ +'.head{text-align:center;border-bottom:2px solid #c49a45;padding-bottom:12px;margin-bottom:14px}.eyebrow{letter-spacing:4px;font-size:9px;color:#7a5314;font-weight:600}'
+ +'h1{font-family:"Cormorant Garamond",Georgia,serif;font-size:30px;margin:6px 0 2px;color:#2e2106}.meta{color:#5a4519;font-size:11px}'
+ +'table{width:100%;border-collapse:collapse}thead{display:table-header-group}tr{page-break-inside:avoid}'
+ +'th{background:#2e2106;color:#f6e3a1;font-size:9px;letter-spacing:.1em;text-transform:uppercase;padding:8px;text-align:left;border:1px solid #2e2106}'
+ +'td{border:1px solid #c9a24b;padding:8px;height:32px;vertical-align:middle}tbody tr:nth-child(even){background:#fdf6e3}'
+ +'.n{width:12%;font-weight:600;white-space:nowrap}.t{width:15%;white-space:nowrap}.c{width:8%;text-align:center}.r{width:22%}'
+ +'.foot{margin-top:12px;text-align:right;color:#5a4519;font-size:10px}.bar{text-align:center;margin:10px}.bar button{padding:10px 22px;font-size:13px;cursor:pointer}@media print{.bar{display:none}}'
+ +'</style></head><body><div class="bar"><button onclick="window.print()">Imprimer</button></div>'
+ +'<div class="head"><div class="eyebrow">✦ HÔTEL BELLE VUE SKIKDA ✦</div><h1>Liste des invités — Réveillon 2027</h1><div class="meta">Édité le '+date+' · '+rows.length+' invitation'+(rows.length>1?'s':'')+'</div></div>'
+ +'<table><thead><tr><th>N° invitation</th><th>Nom</th><th>Prénom</th><th>Téléphone</th><th>Adultes</th><th>Enfants</th><th>Bébés</th><th>Remarques</th></tr></thead><tbody>'+body+'</tbody></table>'
+ +'<div class="foot">Total : '+rows.length+' invitation'+(rows.length>1?'s':'')+'</div>'
+ +'<script>window.onload=function(){setTimeout(function(){window.print()},900)}<\/script></body></html>');
+ w.document.close();
+}
+function exportGuestCsv(){
+ const rows=guestRows();
+ if(!rows.length){alert("Aucune invitation active à exporter.");return}
+ const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
+ const lines=[["N° invitation","Nom","Prénom","Téléphone","Adultes","Enfants","Bébés","Remarques"].map(q).join(";")];
+ rows.forEach(r=>lines.push([q(r[0]),q(r[1]),q(r[2]),q(r[3]?'="'+String(r[3]).replace(/"/g,"")+'"':""),q(r[4]),q(r[5]),q(r[6]),q("")].join(";")));
+ const blob=new Blob(["\ufeff"+lines.join("\r\n")],{type:"text/csv;charset=utf-8"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="liste-invites-reveillon-2027.csv";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+
+function guestParts(d){
+ if(d.adults!==undefined||d.children!==undefined||d.babies!==undefined)return{a:Number(d.adults)||0,c:Number(d.children)||0,b:Number(d.babies)||0};
+ return{a:Number(d.count)||1,c:0,b:0};
+}
+function guestSummary(d){
+ if(d.adults===undefined&&d.children===undefined&&d.babies===undefined){const n=Number(d.count)||1;return n+" "+(n>1?"personnes":"personne")}
+ const g=guestParts(d),parts=[];
+ if(g.a)parts.push(g.a+" "+(g.a>1?"adultes":"adulte"));
+ if(g.c)parts.push(g.c+" "+(g.c>1?"enfants":"enfant"));
+ if(g.b)parts.push(g.b+" "+(g.b>1?"bébés":"bébé"));
+ return parts.join(" · ");
+}
+function fmtNum(n){return n?("HBV-"+n):"HBV-—"}
+function renderStats(items){
+ const active=items.filter(i=>!i.d.cancelled),cancelled=items.length-active.length;
+ const entered=active.filter(i=>i.d.checkedIn);
+ const persons=entered.reduce((t,i)=>t+1+(Number(i.d.companionCount)||0),0);
+ const tot=active.reduce((t,i)=>{const g=guestParts(i.d);t.a+=g.a;t.c+=g.c;t.b+=g.b;return t},{a:0,c:0,b:0});
+  const cards=[[active.length,"Invitations actives"],[tot.a,"Adultes"],[tot.c,"Enfants"],[tot.b,"Bébés"],[entered.length+" / "+active.length,"Invitations scannées"],[persons,"Personnes entrées"],[cancelled,"Annulées"]];
+ const box=$("adminStats");box.replaceChildren();
+ cards.forEach(([v,l])=>{const c=document.createElement("div");c.className="stat";const b=document.createElement("b");b.textContent=v;const sm=document.createElement("small");sm.textContent=l;c.append(b,sm);box.append(c)});
+ $("cntActive").textContent=active.length;$("cntHistory").textContent=cancelled;
+}
+function buildRow(s,isHistory){
+ const d=s.d,row=document.createElement("div");row.className="invite-row";
+ const info=document.createElement("div"),strong=document.createElement("strong"),small=document.createElement("small");
+ strong.textContent=fmtNum(d.number)+" · "+(d.name||"Sans nom");
+ let status;
+ if(isHistory){status="Annulée"+(d.cancelledAt&&d.cancelledAt.toDate?" le "+d.cancelledAt.toDate().toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"}):"")}
+ else{status=d.checkedIn?"Entrée enregistrée ✓ — Accompagnants : "+(d.companionCount??0):"En attente d’arrivée"}
+ small.textContent=(d.phone?"Tél : "+d.phone+" | ":"")+"Invités : "+guestSummary(d)+" | Statut : "+status;
+ info.append(strong,small);
+ const actions=document.createElement("div");actions.className="actions";
+ const mk=(cls,txt,fn)=>{const b=document.createElement("button");b.className=cls;b.textContent=txt;b.onclick=fn;return b};
+ if(isHistory){
+  actions.append(
+   mk("secondary","Restaurer",async()=>{if(confirm("Restaurer l’invitation de "+d.name+" ? Son lien fonctionnera de nouveau.")){try{await updateDoc(doc(db,"invitations",s.id),{cancelled:false,cancelledAt:null,cancelledBy:null})}catch(e){alert("Impossible de restaurer : "+e.message);console.error(e)}}}),
+   mk("danger","Supprimer définitivement",async()=>{if(confirm("Supprimer définitivement l’invitation de "+d.name+" ? Cette action est irréversible.")){try{await deleteDoc(doc(db,"invitations",s.id))}catch(e){alert("Impossible de supprimer : "+e.message);console.error(e)}}})
+  );
+ }else{
+  const qrBtn=mk("secondary","Afficher le QR code",()=>{
+   const url=inviteUrl(s.id),w=window.open("","_blank");
+   if(!w){alert("Autorisez les fenêtres pop-up pour afficher le QR code.");return}
+   w.document.write('<title>QR code invitation</title><body style="font-family:Arial;text-align:center;padding:30px"><h2>'+String(d.name||"Invitation").replace(/[<>&"]/g,"")+'</h2><div id="q" style="display:inline-block"></div><p>Hôtel Belle Vue Skikda — Réveillon 2027</p></body><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\/script><script>new QRCode(document.getElementById("q"),{text:'+JSON.stringify(url)+',width:240,height:240});<\/script>');
+   w.document.close();
+  });
+  actions.append(
+   mk("primary","Envoyer par WhatsApp",()=>sendWhatsApp(d.phone,inviteUrl(s.id))),
+   mk("secondary","Copier le message",()=>copyInvitationMessage(inviteUrl(s.id))),
+   qrBtn,
+   mk("primary","Imprimer la carte",()=>printCard(d,s.id)),
+   mk("secondary","Télécharger la carte",()=>downloadCard(d,s.id)),
+   mk("danger","Annuler l’invitation",async()=>{if(confirm("Annuler l’invitation de "+d.name+" ? Son lien ne fonctionnera plus. Elle sera conservée dans l’historique.")){try{await updateDoc(doc(db,"invitations",s.id),{cancelled:true,cancelledAt:serverTimestamp(),cancelledBy:auth.currentUser.uid})}catch(e){alert("Impossible d’annuler : "+e.message);console.error(e)}}})
+  );
+ }
+ row.append(info,actions);return row;
+}
+function showTab(history){
+ $("inviteList").classList.toggle("hidden",history);$("historyList").classList.toggle("hidden",!history);
+ $("tabActive").className=history?"secondary":"primary";$("tabHistory").className=history?"primary":"secondary";
+}
 function loadInvites(){
- const area=$("inviteList");
- area.innerHTML='<div class="empty">Chargement des invitations…</div>';
+ const area=$("inviteList"),hist=$("historyList");
+ area.innerHTML='<div class="empty">Chargement des invitations…</div>';hist.replaceChildren();
  if(adminUnsubscribe){adminUnsubscribe();adminUnsubscribe=null}
  const q=query(collection(db,"invitations"),orderBy("createdAt","desc"));
  adminUnsubscribe=onSnapshot(q,snap=>{
-  if(!snap.size){area.innerHTML='<div class="empty">Aucune invitation pour le moment.</div>';return}
-  area.innerHTML="";
-  snap.forEach(s=>{
-   const d=s.data(),row=document.createElement("div");row.className="invite-row";
-   const info=document.createElement("div"),strong=document.createElement("strong"),small=document.createElement("small");
-   strong.textContent=d.name||"Sans nom";
-   const adults=Number.isInteger(d.adults)?d.adults:Number(d.count||1);
-   const children=Number.isInteger(d.children)?d.children:0;
-   const babies=Number.isInteger(d.babies)?d.babies:0;
-   const total=Number.isInteger(d.count)?d.count:adults+children+babies;
-   const status=d.checkedIn?"Entrée enregistrée ✓":"En attente d’arrivée";
-   small.textContent=`Adultes : ${adults} | Enfants : ${children} | Bébés : ${babies} | Total : ${total} | ${status}`;
-   info.append(strong,small);
-   const actions=document.createElement("div");actions.className="actions";
-   const edit=document.createElement("button");edit.className="secondary";edit.textContent="Modifier les nombres";edit.onclick=async()=>{
-    const a=prompt("Nombre d’adultes :",String(adults));if(a===null)return;
-    const c=prompt("Nombre d’enfants :",String(children));if(c===null)return;
-    const b=prompt("Nombre de bébés :",String(babies));if(b===null)return;
-    const na=Number(a),nc=Number(c),nb=Number(b),nt=na+nc+nb;
-    if(![na,nc,nb].every(n=>Number.isInteger(n)&&n>=0&&n<=30)||nt<1||nt>30){alert("Valeurs invalides. Le total doit être compris entre 1 et 30.");return}
-    try{await updateDoc(doc(db,"invitations",s.id),{adults:na,children:nc,babies:nb,count:nt});}catch(e){alert("Modification impossible : "+e.message)}
-   };
-   const copy=document.createElement("button");copy.className="secondary";copy.textContent="Copier le message";copy.onclick=()=>copyInvitationMessage(inviteUrl(s.id));
-   const qrBtn=document.createElement("button");qrBtn.className="secondary";qrBtn.textContent="Afficher le QR code";qrBtn.onclick=()=>{
-    const url=inviteUrl(s.id),w=window.open("","_blank");
-    if(!w){alert("Autorisez les fenêtres pop-up pour afficher le QR code.");return}
-    w.document.write('<title>QR code invitation</title><body style="font-family:Arial;text-align:center;padding:30px"><h2>'+String(d.name||"Invitation").replace(/[<>&"]/g,"")+'</h2><div id="q" style="display:inline-block"></div><p>Hôtel Belle Vue Skikda — Réveillon 2027</p></body><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\/script><script>new QRCode(document.getElementById("q"),{text:'+JSON.stringify(url)+',width:240,height:240});<\/script>');
-    w.document.close();
-   };
-   const del=document.createElement("button");del.className="danger";del.textContent="Supprimer";del.onclick=async()=>{
-    if(confirm("Supprimer l’invitation de "+d.name+" ? Le lien ne fonctionnera plus.")){await deleteDoc(doc(db,"invitations",s.id))}
-   };
-   actions.append(edit,copy,qrBtn,del);row.append(info,actions);area.append(row);
-  });
+  const items=[];snap.forEach(x=>items.push({id:x.id,d:x.data()}));
+  lastItems=items;renderStats(items);area.replaceChildren();hist.replaceChildren();
+  const act=items.filter(i=>!i.d.cancelled),can=items.filter(i=>i.d.cancelled);
+  if(!act.length)area.innerHTML='<div class="empty">Aucune invitation pour le moment.</div>';
+  if(!can.length)hist.innerHTML='<div class="empty">Aucune invitation annulée.</div>';
+  act.forEach(i=>area.append(buildRow(i,false)));can.forEach(i=>hist.append(buildRow(i,true)));
  },e=>{area.textContent="Impossible de charger les invitations : "+e.message;console.error(e)});
 }
+$("printListBtn").addEventListener("click",printGuestList);$("csvListBtn").addEventListener("click",exportGuestCsv);
+$("tabActive").addEventListener("click",()=>showTab(false));$("tabHistory").addEventListener("click",()=>showTab(true));
 $("loginBtn").addEventListener("click",async()=>{const err=$("loginError");err.textContent="";try{await signInWithEmailAndPassword(auth,$("loginEmail").value,$("loginPassword").value)}catch(e){err.textContent="تعذر Se connecter. تحقق من البريد وMot de passe."}});
 $("receptionLoginBtn").addEventListener("click",async()=>{const err=$("receptionLoginError");err.textContent="";try{await signInWithEmailAndPassword(auth,$("receptionEmail").value,$("receptionPassword").value)}catch(e){err.textContent="تعذر Se connecter. تحقق من البريد وMot de passe."}});
 $("logoutBtn").addEventListener("click",()=>signOut(auth));$("receptionLogoutBtn").addEventListener("click",()=>{stopScanner();signOut(auth)});$("refreshBtn").addEventListener("click",loadInvites);
@@ -401,25 +594,18 @@ async function handleScan(decodedText){
  const id=extractToken(decodedText);if(!id){$("scanMessage").textContent="QR code invalide.";return}
  try{const snap=await getDoc(doc(db,"invitations",id));if(!snap.exists()){$("scanMessage").textContent="Cette invitation est introuvable ou a été annulée.";return}
  const data=snap.data();scannedInvitation={id,data};
+ if(data.cancelled){$("scanMessage").textContent="Cette invitation a été annulée.";return}
  if(data.checkedIn){$("scanMessage").textContent="Cette invitation a déjà été utilisée pour enregistrer une entrée.";return}
  const card=$("checkinResult");card.classList.remove("hidden");card.replaceChildren();
- const adults=Number.isInteger(data.adults)?data.adults:Number(data.count||1);
- const children=Number.isInteger(data.children)?data.children:0;
- const babies=Number.isInteger(data.babies)?data.babies:0;
- const total=Number.isInteger(data.count)?data.count:adults+children+babies;
  const title=document.createElement("h3");title.textContent="Invitation retrouvée";title.style.color="var(--gold)";
- const details=document.createElement("p");details.textContent=`Invité : ${data.name} — Adultes : ${adults} — Enfants : ${children} — Bébés : ${babies} — Total : ${total}`;
- const note=document.createElement("p");note.className="notice";note.textContent="Les quantités sont définies par l’administration. L’accueil peut uniquement confirmer l’entrée.";
+ const details=document.createElement("p");details.textContent=(data.number?fmtNum(data.number)+" — ":"")+"Prénom de l’invité: "+data.name+(data.phone?" — Tél : "+data.phone:"")+" — Invités : "+guestSummary(data);
+ const label=document.createElement("label");label.textContent="Nombre d’accompagnants présents";
+ const input=document.createElement("input");input.type="number";input.min="0";input.max="30";input.value="0";input.id="actualCompanions";
+ const note=document.createElement("p");note.className="notice";note.textContent="Saisissez uniquement le nombre d’accompagnants, sans compter le titulaire de l’invitation.";
  const confirmBtn=document.createElement("button");confirmBtn.className="primary wide";confirmBtn.textContent="Confirmer l’entrée";
- confirmBtn.onclick=async()=>{
-  confirmBtn.disabled=true;
-  try{await updateDoc(doc(db,"invitations",id),{checkedIn:true,checkedInAt:serverTimestamp(),checkedInBy:auth.currentUser.uid});
-   $("scanMessage").textContent="Entrée enregistrée avec succès dans le système.";card.replaceChildren();
-   const success=document.createElement("strong");success.textContent="Entrée confirmée pour "+data.name+" avec succès.";
-   const countText=document.createElement("p");countText.textContent=`Adultes : ${adults} | Enfants : ${children} | Bébés : ${babies} | Total : ${total}`;card.append(success,countText);scannedInvitation=null;
-  }catch(e){alert("Impossible d’enregistrer l’entrée : "+e.message);confirmBtn.disabled=false;console.error(e)}
- };
- card.append(title,details,note,confirmBtn);$("scanMessage").textContent="Invitation valide. Confirmez simplement l’entrée.";
+ confirmBtn.onclick=async()=>{const companions=Number(input.value);if(!Number.isInteger(companions)||companions<0||companions>30){alert("Veuillez saisir un nombre entier compris entre 0 et 30.");return}
+ confirmBtn.disabled=true;try{await updateDoc(doc(db,"invitations",id),{companionCount:companions,checkedIn:true,checkedInAt:serverTimestamp(),checkedInBy:auth.currentUser.uid});$("scanMessage").textContent="Entrée enregistrée avec succès dans le système.";card.replaceChildren();const success=document.createElement("strong");success.textContent="Entrée confirmée pour "+data.name+" avec succès.";card.append(success,document.createElement("br"));const countText=document.createElement("span");countText.textContent="Nombre d’accompagnants enregistrés : "+companions;card.append(countText);scannedInvitation=null}catch(e){alert("Impossible d’enregistrer l’entrée : "+e.message);confirmBtn.disabled=false;console.error(e)}};
+ card.append(title,details,label,input,note,confirmBtn);$("scanMessage").textContent="Invitation valide. Vérifiez les informations et enregistrez les accompagnants.";
  }catch(e){$("scanMessage").textContent="Impossible de vérifier l’invitation : "+e.message;console.error(e)}
 }
 async function startScanner(){
