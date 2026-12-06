@@ -147,6 +147,11 @@ footer{text-align:center;color:#4a3410;font-size:9px;letter-spacing:.12em;text-t
 .stat small{display:block;margin-top:4px;font-size:10px;color:#f0d28a;letter-spacing:.08em;text-transform:uppercase}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 4px}
 .tabs button{flex:1;min-width:150px}
+/* ===== Espace Restaurant ===== */
+.arrival{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:14px;margin:10px 0;border:2px solid #c49a45;background:linear-gradient(110deg,#2e2106,#4a3410);color:#fff0c3;border-radius:4px;animation:arrivalPop .5s ease}
+.arrival b{display:block;font-size:17px;color:#f6e3a1}.arrival small{display:block;margin-top:4px;color:#f0d28a;line-height:1.6}
+@keyframes arrivalPop{from{transform:scale(.95);opacity:0}to{transform:none;opacity:1}}
+.invite-row.arrived{border-left:5px solid #2f7d4a;background:linear-gradient(110deg,#f3fbec,#e2f2d3)}
 </style>
 </head>
 <body>
@@ -167,6 +172,25 @@ footer{text-align:center;color:#4a3410;font-size:9px;letter-spacing:.12em;text-t
 <label for="receptionPassword" style="margin-top:12px">Mot de passe</label><input id="receptionPassword" type="password" autocomplete="current-password" placeholder="Mot de passe">
 <button id="receptionLoginBtn" class="primary wide">Se connecter</button>
 <p id="receptionLoginError" class="notice"></p>
+</section>
+
+<section id="restaurantLogin" class="panel hidden">
+<h2>Espace Restaurant</h2>
+<label for="restaurantEmail">Adresse e-mail</label><input id="restaurantEmail" type="email" autocomplete="username" placeholder="Adresse e-mail">
+<label for="restaurantPassword" style="margin-top:12px">Mot de passe</label><input id="restaurantPassword" type="password" autocomplete="current-password" placeholder="Mot de passe">
+<button id="restaurantLoginBtn" class="primary wide">Se connecter</button>
+<p id="restaurantLoginError" class="notice"></p>
+</section>
+
+<section id="restaurantPanel" class="panel hidden">
+<div class="toolbar"><h2 style="margin:0">Liste des invités</h2><button id="restaurantLogoutBtn" class="secondary">Déconnexion</button></div>
+<p class="notice">Consultez la liste des invités. Vous serez alerté dès qu’un invité est enregistré à l’accueil.</p>
+<button id="enableAlertsBtn" class="primary wide">Activer les alertes d’arrivée</button>
+<p id="alertStatus" class="notice"></p>
+<div id="arrivalFeed"></div>
+<div id="restaurantStats" class="stats"></div>
+<input id="restaurantSearch" type="search" placeholder="Rechercher un invité (nom ou numéro)…" style="margin:10px 0">
+<div id="restaurantList" class="admin-list"><div class="empty">Chargement…</div></div>
 </section>
 
 <section id="dashboard" class="panel hidden">
@@ -269,7 +293,7 @@ const EXPIRES_AT = new Date("2026-12-31T23:00:00Z");
 const $ = id => document.getElementById(id);
 const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app);
 const params = new URLSearchParams(location.search), token = params.get("invite");
-const isAdminRoute = params.has("admin"), isReceptionRoute = params.has("reception");
+const isAdminRoute = params.has("admin"), isReceptionRoute = params.has("reception"), isRestaurantRoute = params.has("restaurant");
 let audioContext, scanner = null, scannedInvitation = null, adminUnsubscribe = null;
 
 function invitationMessage(url){
@@ -306,7 +330,7 @@ async function copyInvitationMessage(url){
  }
 }
 
-function hideAll(){["adminLogin","receptionLogin","dashboard","receptionPanel","invitation","welcome","expired","notFound"].forEach(id=>$(id).classList.add("hidden"))}
+function hideAll(){["adminLogin","receptionLogin","restaurantLogin","restaurantPanel","dashboard","receptionPanel","invitation","welcome","expired","notFound"].forEach(id=>$(id).classList.add("hidden"))}
 function showExpired(){hideAll();$("expired").classList.remove("hidden")}
 function expiredByClock(){return Date.now()>=EXPIRES_AT.getTime()}
 function inviteUrl(id){const u=new URL(location.href);u.search="";u.hash="";u.searchParams.set("invite",id);return u.toString()}
@@ -619,6 +643,83 @@ async function startScanner(){
 function stopScanner(){if(scanner){const current=scanner;scanner=null;current.stop().then(()=>current.clear()).catch(()=>{})}$("reader").classList.add("hidden");$("startScan").classList.remove("hidden");$("stopScan").classList.add("hidden")}
 $("startScan").addEventListener("click",startScanner);$("stopScan").addEventListener("click",stopScanner);
 
+/* ===== Espace Restaurant : liste en lecture seule + alertes d'arrivée ===== */
+let restoUnsub=null,restoPrev=null,restoItems=[],alertCtx=null,alertsOn=false,wakeLock=null;
+const baseTitle=document.title;
+function playChime(){
+ if(!alertCtx)return;
+ const t=alertCtx.currentTime;
+ [880,1175,1568].forEach((f,i)=>{const o=alertCtx.createOscillator(),g=alertCtx.createGain(),at=t+i*.2;
+  o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(.4,at+.03);g.gain.exponentialRampToValueAtTime(.0001,at+.55);
+  o.connect(g);g.connect(alertCtx.destination);o.start(at);o.stop(at+.6)});
+}
+function notifyArrival(d,id){
+ const present=1+(Number(d.companionCount)||0);
+ const detail=(d.number?fmtNum(d.number)+" — ":"")+guestSummary(d)+" — présents : "+present;
+ const feed=$("arrivalFeed"),card=document.createElement("div");card.className="arrival";
+ const txt=document.createElement("div"),b=document.createElement("b"),sm=document.createElement("small");
+ b.textContent="✦ "+(d.name||"Invité")+" vient d’arriver";sm.textContent=detail;txt.append(b,sm);
+ const ok=document.createElement("button");ok.className="secondary";ok.textContent="OK";ok.onclick=()=>card.remove();
+ card.append(txt,ok);feed.prepend(card);while(feed.children.length>6)feed.lastChild.remove();
+ playChime();
+ try{if(navigator.vibrate)navigator.vibrate([300,150,300,150,500])}catch(e){}
+ document.title="🔔 "+(d.name||"Invité")+" est arrivé";
+ try{if("Notification" in window&&Notification.permission==="granted")new Notification("✦ Arrivée d’un invité",{body:(d.name||"Invité")+" — "+detail,tag:"arrival-"+id})}catch(e){}
+}
+function renderRestaurant(){
+ const act=restoItems.filter(i=>!i.d.cancelled).slice().reverse();
+ act.sort((a,b)=>(Number(a.d.number)||1e12)-(Number(b.d.number)||1e12));
+ const arrived=act.filter(i=>i.d.checkedIn);
+ const present=arrived.reduce((t,i)=>t+1+(Number(i.d.companionCount)||0),0);
+ const sb=$("restaurantStats");sb.replaceChildren();
+ [[act.length,"Invitations"],[arrived.length+" / "+act.length,"Invités arrivés"],[present,"Personnes présentes"]].forEach(([v,l])=>{
+  const c=document.createElement("div");c.className="stat";const b=document.createElement("b");b.textContent=v;const sm=document.createElement("small");sm.textContent=l;c.append(b,sm);sb.append(c)});
+ const term=$("restaurantSearch").value.trim().toLowerCase();
+ const list=$("restaurantList");list.replaceChildren();
+ const shown=act.filter(i=>!term||(String(i.d.name||"")+" "+fmtNum(i.d.number)).toLowerCase().includes(term));
+ if(!shown.length){const e=document.createElement("div");e.className="empty";e.textContent="Aucun invité.";list.append(e);return}
+ shown.forEach(i=>{
+  const d=i.d,row=document.createElement("div");row.className="invite-row"+(d.checkedIn?" arrived":"");
+  const info=document.createElement("div"),strong=document.createElement("strong"),small=document.createElement("small");
+  strong.textContent=(d.number?fmtNum(d.number)+" · ":"")+(d.name||"Sans nom");
+  let status="En attente d’arrivée";
+  if(d.checkedIn){const when=d.checkedInAt&&d.checkedInAt.toDate?" à "+d.checkedInAt.toDate().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}):"";status="Arrivé ✓"+when+" — présents : "+(1+(Number(d.companionCount)||0))}
+  small.textContent="Invités : "+guestSummary(d)+" | Statut : "+status;
+  info.append(strong,small);row.append(info);list.append(row);
+ });
+}
+function loadRestaurant(){
+ if(restoUnsub){restoUnsub();restoUnsub=null}
+ restoPrev=null;
+ const q=query(collection(db,"invitations"),orderBy("createdAt","desc"));
+ restoUnsub=onSnapshot(q,snap=>{
+  const items=[];snap.forEach(x=>items.push({id:x.id,d:x.data()}));
+  if(restoPrev)items.forEach(i=>{if(!i.d.cancelled&&i.d.checkedIn&&restoPrev[i.id]===false)notifyArrival(i.d,i.id)});
+  restoPrev={};items.forEach(i=>{restoPrev[i.id]=!!i.d.checkedIn});
+  restoItems=items;renderRestaurant();
+ },e=>{
+  const list=$("restaurantList");list.replaceChildren();const m=document.createElement("div");m.className="empty";
+  m.textContent=e.code==="permission-denied"?"Ce compte n’a pas accès à la liste des invités.":"Impossible de charger la liste : "+e.message;list.append(m);console.error(e);
+ });
+}
+function stopRestaurant(){if(restoUnsub){restoUnsub();restoUnsub=null}restoPrev=null;restoItems=[]}
+$("enableAlertsBtn").addEventListener("click",async()=>{
+ const st=[];
+ try{alertCtx=alertCtx||new (window.AudioContext||window.webkitAudioContext)();await alertCtx.resume();playChime();st.push("son")}catch(e){}
+ try{if("Notification" in window){const p=await Notification.requestPermission();if(p==="granted")st.push("notifications du téléphone")}}catch(e){}
+ try{if(navigator.wakeLock){wakeLock=await navigator.wakeLock.request("screen");st.push("écran maintenu allumé")}}catch(e){}
+ alertsOn=true;
+ $("alertStatus").textContent="Alertes activées"+(st.length?" ("+st.join(", ")+")":"")+". Gardez cette page ouverte pour être alerté.";
+});
+document.addEventListener("visibilitychange",async()=>{
+ if(document.visibilityState!=="visible")return;
+ document.title=baseTitle;
+ if(alertsOn&&navigator.wakeLock){try{wakeLock=await navigator.wakeLock.request("screen")}catch(e){}}
+});
+$("restaurantSearch").addEventListener("input",renderRestaurant);
+$("restaurantLoginBtn").addEventListener("click",async()=>{const err=$("restaurantLoginError");err.textContent="";try{await signInWithEmailAndPassword(auth,$("restaurantEmail").value,$("restaurantPassword").value)}catch(e){err.textContent="Connexion impossible. Vérifiez l’e-mail et le mot de passe."}});
+$("restaurantLogoutBtn").addEventListener("click",()=>{stopRestaurant();alertsOn=false;signOut(auth)});
+
 onAuthStateChanged(auth,user=>{
  if(token){showInvite();return}
  if(isAdminRoute){
@@ -627,12 +728,16 @@ onAuthStateChanged(auth,user=>{
  }else if(isReceptionRoute){
   hideAll();if(user&&user.uid===RECEPTION_UID){$("receptionPanel").classList.remove("hidden")}
   else{$("receptionLogin").classList.remove("hidden");if(user&&user.uid!==RECEPTION_UID){$("receptionLoginError").textContent="هذا الحساب ليس حساب الاستقبال. سجل الDéconnexion ثم استخدم حساب الاستقبال."}}
+ }else if(isRestaurantRoute){
+  hideAll();
+  if(user){$("restaurantPanel").classList.remove("hidden");loadRestaurant()}
+  else{stopRestaurant();$("restaurantLogin").classList.remove("hidden")}
  }else{hideAll();$("notFound").classList.remove("hidden");$("notFound").textContent="Veuillez ouvrir votre invitation personnelle ou accéder à l’espace Administration ou Accueil."}
 });
 function start(){
  if(expiredByClock()){showExpired();return}
  if(token){showInvite();return}
- if(isAdminRoute||isReceptionRoute)return;
+ if(isAdminRoute||isReceptionRoute||isRestaurantRoute)return;
  hideAll();$("notFound").classList.remove("hidden");$("notFound").textContent="Bienvenue. Utilisez le lien Administration, le lien Accueil ou votre invitation personnelle.";
 }
 start();
