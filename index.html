@@ -195,7 +195,7 @@ footer{text-align:center;color:#4a3410;font-size:9px;letter-spacing:.12em;text-t
 
 <section id="dashboard" class="panel hidden">
 <div class="toolbar"><h2 style="margin:0">Gestion des invitations</h2><div class="actions"><button id="refreshBtn" class="secondary">Actualiser</button><button id="logoutBtn" class="secondary">Déconnexion</button></div></div>
-<p class="notice">Créez une invitation personnalisée pour chaque invité. Le QR code identifie uniquement l’invitation ; les accompagnants seront enregistrés à l’accueil.</p>
+<p class="notice">Créez une invitation personnalisée pour chaque invité. Le QR code identifie l’invitation ; l’accueil enregistre uniquement l’entrée de l’invité.</p>
 <div id="adminStats" class="stats"></div>
 <div class="grid" style="margin-top:16px">
 <div><label for="firstName">Prénom</label><input id="firstName" placeholder="Prénom de l’invité"></div>
@@ -217,7 +217,7 @@ footer{text-align:center;color:#4a3410;font-size:9px;letter-spacing:.12em;text-t
 
 <section id="receptionPanel" class="panel hidden">
 <div class="toolbar"><h2 style="margin:0">Accueil des invités</h2><button id="receptionLogoutBtn" class="secondary">Déconnexion</button></div>
-<p class="notice">Scannez le QR code de l’invitation. Vérifiez les informations, saisissez le nombre d’accompagnants présents, puis confirmez l’entrée.</p>
+<p class="notice">Scannez le QR code de l’invitation, vérifiez les informations, puis confirmez l’entrée.</p>
 <button id="startScan" class="primary wide">Activer la caméra et scanner le QR code</button>
 <button id="stopScan" class="secondary wide hidden">Arrêter la caméra</button>
 <div id="reader" class="hidden"></div>
@@ -547,9 +547,13 @@ function fmtNum(n){return n?("HBV-"+n):"HBV-—"}
 function renderStats(items){
  const active=items.filter(i=>!i.d.cancelled),cancelled=items.length-active.length;
  const entered=active.filter(i=>i.d.checkedIn);
- const persons=entered.reduce((t,i)=>t+1+(Number(i.d.companionCount)||0),0);
- const tot=active.reduce((t,i)=>{const g=guestParts(i.d);t.a+=g.a;t.c+=g.c;t.b+=g.b;return t},{a:0,c:0,b:0});
-  const cards=[[active.length,"Invitations actives"],[tot.a,"Adultes"],[tot.c,"Enfants"],[tot.b,"Bébés"],[entered.length+" / "+active.length,"Invitations scannées"],[persons,"Personnes entrées"],[cancelled,"Annulées"]];
+ const sum=list=>list.reduce((t,i)=>{const g=guestParts(i.d);t.a+=g.a;t.c+=g.c;t.b+=g.b;return t},{a:0,c:0,b:0});
+ const reg=sum(active),pre=sum(entered);
+ const cards=[
+  [active.length,"Invitations actives"],[entered.length+" / "+active.length,"Invitations scannées"],[cancelled,"Annulées"],
+  [reg.a,"Adultes inscrits"],[reg.c,"Enfants inscrits"],[reg.b,"Bébés inscrits"],[reg.a+reg.c+reg.b,"Total inscrits"],
+  [pre.a,"Adultes présents"],[pre.c,"Enfants présents"],[pre.b,"Bébés présents"],[pre.a+pre.c+pre.b,"Total présents"]
+ ];
  const box=$("adminStats");box.replaceChildren();
  cards.forEach(([v,l])=>{const c=document.createElement("div");c.className="stat";const b=document.createElement("b");b.textContent=v;const sm=document.createElement("small");sm.textContent=l;c.append(b,sm);box.append(c)});
  $("cntActive").textContent=active.length;$("cntHistory").textContent=cancelled;
@@ -560,7 +564,7 @@ function buildRow(s,isHistory){
  strong.textContent=fmtNum(d.number)+" · "+(d.name||"Sans nom");
  let status;
  if(isHistory){status="Annulée"+(d.cancelledAt&&d.cancelledAt.toDate?" le "+d.cancelledAt.toDate().toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"}):"")}
- else{status=d.checkedIn?"Entrée enregistrée ✓ — Accompagnants : "+(d.companionCount??0):"En attente d’arrivée"}
+ else{status=d.checkedIn?"Entrée enregistrée ✓":"En attente d’arrivée"}
  small.textContent=(d.phone?"Tél : "+d.phone+" | ":"")+"Invités : "+guestSummary(d)+" | Statut : "+status;
  info.append(strong,small);
  const actions=document.createElement("div");actions.className="actions";
@@ -623,13 +627,10 @@ async function handleScan(decodedText){
  const card=$("checkinResult");card.classList.remove("hidden");card.replaceChildren();
  const title=document.createElement("h3");title.textContent="Invitation retrouvée";title.style.color="var(--gold)";
  const details=document.createElement("p");details.textContent=(data.number?fmtNum(data.number)+" — ":"")+"Prénom de l’invité: "+data.name+(data.phone?" — Tél : "+data.phone:"")+" — Invités : "+guestSummary(data);
- const label=document.createElement("label");label.textContent="Nombre d’accompagnants présents";
- const input=document.createElement("input");input.type="number";input.min="0";input.max="30";input.value="0";input.id="actualCompanions";
- const note=document.createElement("p");note.className="notice";note.textContent="Saisissez uniquement le nombre d’accompagnants, sans compter le titulaire de l’invitation.";
  const confirmBtn=document.createElement("button");confirmBtn.className="primary wide";confirmBtn.textContent="Confirmer l’entrée";
- confirmBtn.onclick=async()=>{const companions=Number(input.value);if(!Number.isInteger(companions)||companions<0||companions>30){alert("Veuillez saisir un nombre entier compris entre 0 et 30.");return}
- confirmBtn.disabled=true;try{await updateDoc(doc(db,"invitations",id),{companionCount:companions,checkedIn:true,checkedInAt:serverTimestamp(),checkedInBy:auth.currentUser.uid});$("scanMessage").textContent="Entrée enregistrée avec succès dans le système.";card.replaceChildren();const success=document.createElement("strong");success.textContent="Entrée confirmée pour "+data.name+" avec succès.";card.append(success,document.createElement("br"));const countText=document.createElement("span");countText.textContent="Nombre d’accompagnants enregistrés : "+companions;card.append(countText);scannedInvitation=null}catch(e){alert("Impossible d’enregistrer l’entrée : "+e.message);confirmBtn.disabled=false;console.error(e)}};
- card.append(title,details,label,input,note,confirmBtn);$("scanMessage").textContent="Invitation valide. Vérifiez les informations et enregistrez les accompagnants.";
+ confirmBtn.onclick=async()=>{const companions=Math.max(0,(Number(data.count)||1)-1);
+ confirmBtn.disabled=true;try{await updateDoc(doc(db,"invitations",id),{companionCount:companions,checkedIn:true,checkedInAt:serverTimestamp(),checkedInBy:auth.currentUser.uid});$("scanMessage").textContent="Entrée enregistrée avec succès dans le système.";card.replaceChildren();const success=document.createElement("strong");success.textContent="Entrée confirmée pour "+data.name+" avec succès.";card.append(success,document.createElement("br"));const countText=document.createElement("span");countText.textContent="Invités : "+guestSummary(data);card.append(countText);scannedInvitation=null}catch(e){alert("Impossible d’enregistrer l’entrée : "+e.message);confirmBtn.disabled=false;console.error(e)}};
+ card.append(title,details,confirmBtn);$("scanMessage").textContent="Invitation valide. Vérifiez les informations puis confirmez l’entrée.";
  }catch(e){$("scanMessage").textContent="Impossible de vérifier l’invitation : "+e.message;console.error(e)}
 }
 async function startScanner(){
