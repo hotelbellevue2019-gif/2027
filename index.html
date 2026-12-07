@@ -152,6 +152,8 @@ footer{text-align:center;color:#4a3410;font-size:9px;letter-spacing:.12em;text-t
 .arrival b{display:block;font-size:17px;color:#f6e3a1}.arrival small{display:block;margin-top:4px;color:#f0d28a;line-height:1.6}
 @keyframes arrivalPop{from{transform:scale(.95);opacity:0}to{transform:none;opacity:1}}
 .invite-row.arrived{border-left:5px solid #2f7d4a;background:linear-gradient(110deg,#f3fbec,#e2f2d3)}
+.arrival.alert{border-color:#e0b04a;background:linear-gradient(110deg,#5e0f18,#8f1b27)}
+.arrival.alert b{color:#fff}.arrival.alert small{color:#ffe3a6}
 </style>
 </head>
 <body>
@@ -188,6 +190,7 @@ footer{text-align:center;color:#4a3410;font-size:9px;letter-spacing:.12em;text-t
 <button id="enableAlertsBtn" class="primary wide">Activer les alertes d’arrivée</button>
 <p id="alertStatus" class="notice"></p>
 <div id="arrivalFeed"></div>
+<div class="actions" style="margin:12px 0"><button id="restoCsvBtn" class="primary" type="button">Télécharger la liste (Excel)</button><button id="restoPrintBtn" class="secondary" type="button">Imprimer la liste</button></div>
 <div id="restaurantStats" class="stats"></div>
 <input id="restaurantSearch" type="search" placeholder="Rechercher un invité (nom ou numéro)…" style="margin:10px 0">
 <div id="restaurantList" class="admin-list"><div class="empty">Chargement…</div></div>
@@ -367,7 +370,7 @@ function showWelcome(data){
  if(countdownInterval){clearInterval(countdownInterval);countdownInterval=null}
  hideAll();$("welcome").classList.remove("hidden");
  $("welcomeName").textContent=data.name||"Cher invité";
- const total=1+(Number(data.companionCount)||0);
+ const total=guestTotal(data);
  $("welcomeCount").textContent="Nombre de personnes enregistrées : "+total;
 }
 function watchCheckin(){
@@ -484,26 +487,39 @@ async function createInvitation(){
 }
 $("createInvite").addEventListener("click",createInvitation);
 
-/* ===== Liste complète des invités : impression et export ===== */
+/* ===== Liste complète des invités : impression et export (admin et restaurant) ===== */
 let lastItems=[];
 function splitName(d){
  if(d.firstName||d.lastName)return [d.firstName||"",d.lastName||""];
  const t=String(d.name||"").trim(),i=t.indexOf(" ");
  return i<0?[t,""]:[t.slice(0,i),t.slice(i+1)];
 }
-function guestRows(){
- const act=lastItems.filter(i=>!i.d.cancelled).slice().reverse();
+function guestRows(list){
+ const act=list.filter(i=>!i.d.cancelled).slice().reverse();
  act.sort((a,b)=>(Number(a.d.number)||1e12)-(Number(b.d.number)||1e12));
- return act.map(i=>{const [prenom,nom]=splitName(i.d),g=guestParts(i.d);return [i.d.number?fmtNum(i.d.number):"",nom,prenom,i.d.phone||"",g.a,g.c,g.b]});
+ return act.map(i=>{
+  const [prenom,nom]=splitName(i.d),g=guestParts(i.d);
+  let status="En attente";
+  if(i.d.checkedIn){const w=i.d.checkedInAt&&i.d.checkedInAt.toDate?" "+i.d.checkedInAt.toDate().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}):"";status="Arrivé"+w}
+  return {num:i.d.number?fmtNum(i.d.number):"",nom,prenom,phone:i.d.phone||"",a:g.a,c:g.c,b:g.b,status};
+ });
+}
+function listSpec(resto){
+ const base=guestRows(resto?restoItems:lastItems);
+ if(resto)return {headers:[["N° invitation","n"],["Nom",""],["Prénom",""],["Adultes","c"],["Enfants","c"],["Bébés","c"],["Statut","t"],["Remarques","r"]],
+  rows:base.map(x=>[x.num,x.nom,x.prenom,x.a,x.c,x.b,x.status,""])};
+ return {headers:[["N° invitation","n"],["Nom",""],["Prénom",""],["Téléphone","t"],["Adultes","c"],["Enfants","c"],["Bébés","c"],["Remarques","r"]],
+  rows:base.map(x=>[x.num,x.nom,x.prenom,x.phone,x.a,x.c,x.b,""])};
 }
 const escHtml=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-function printGuestList(){
- const rows=guestRows();
- if(!rows.length){alert("Aucune invitation active à imprimer.");return}
+function printGuestList(resto){
+ const spec=listSpec(resto);
+ if(!spec.rows.length){alert("Aucune invitation active à imprimer.");return}
  const w=window.open("","_blank");
  if(!w){alert("Autorisez les fenêtres pop-up pour imprimer la liste.");return}
- const body=rows.map(r=>"<tr><td class='n'>"+escHtml(r[0])+"</td><td>"+escHtml(r[1])+"</td><td>"+escHtml(r[2])+"</td><td class='t'>"+escHtml(r[3])+"</td><td class='c'>"+r[4]+"</td><td class='c'>"+r[5]+"</td><td class='c'>"+r[6]+"</td><td class='r'></td></tr>").join("");
- const date=new Date().toLocaleDateString("fr-FR");
+ const head=spec.headers.map(h=>"<th>"+escHtml(h[0])+"</th>").join("");
+ const body=spec.rows.map(r=>"<tr>"+r.map((v,k)=>"<td"+(spec.headers[k][1]?" class='"+spec.headers[k][1]+"'":"")+">"+escHtml(v)+"</td>").join("")+"</tr>").join("");
+ const n=spec.rows.length,date=new Date().toLocaleDateString("fr-FR");
  w.document.write('<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Liste des invités — Réveillon 2027</title><style>'
  +'@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Montserrat:wght@400;600&display=swap");'
  +'@page{size:A4;margin:14mm}*{box-sizing:border-box}html,body{margin:0;color:#2e2106;font-family:Montserrat,Arial,sans-serif;font-size:11px;-webkit-print-color-adjust:exact;print-color-adjust:exact}'
@@ -515,25 +531,53 @@ function printGuestList(){
  +'.n{width:12%;font-weight:600;white-space:nowrap}.t{width:15%;white-space:nowrap}.c{width:8%;text-align:center}.r{width:22%}'
  +'.foot{margin-top:12px;text-align:right;color:#5a4519;font-size:10px}.bar{text-align:center;margin:10px}.bar button{padding:10px 22px;font-size:13px;cursor:pointer}@media print{.bar{display:none}}'
  +'</style></head><body><div class="bar"><button onclick="window.print()">Imprimer</button></div>'
- +'<div class="head"><div class="eyebrow">✦ HÔTEL BELLE VUE SKIKDA ✦</div><h1>Liste des invités — Réveillon 2027</h1><div class="meta">Édité le '+date+' · '+rows.length+' invitation'+(rows.length>1?'s':'')+'</div></div>'
- +'<table><thead><tr><th>N° invitation</th><th>Nom</th><th>Prénom</th><th>Téléphone</th><th>Adultes</th><th>Enfants</th><th>Bébés</th><th>Remarques</th></tr></thead><tbody>'+body+'</tbody></table>'
- +'<div class="foot">Total : '+rows.length+' invitation'+(rows.length>1?'s':'')+'</div>'
+ +'<div class="head"><div class="eyebrow">✦ HÔTEL BELLE VUE SKIKDA ✦</div><h1>Liste des invités — Réveillon 2027</h1><div class="meta">Édité le '+date+' · '+n+' invitation'+(n>1?'s':'')+'</div></div>'
+ +'<table><thead><tr>'+head+'</tr></thead><tbody>'+body+'</tbody></table>'
+ +'<div class="foot">Total : '+n+' invitation'+(n>1?'s':'')+'</div>'
  +'<script>window.onload=function(){setTimeout(function(){window.print()},900)}<\/script></body></html>');
  w.document.close();
 }
-function exportGuestCsv(){
- const rows=guestRows();
- if(!rows.length){alert("Aucune invitation active à exporter.");return}
+function exportGuestCsv(resto){
+ const spec=listSpec(resto);
+ if(!spec.rows.length){alert("Aucune invitation active à exporter.");return}
  const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
- const lines=[["N° invitation","Nom","Prénom","Téléphone","Adultes","Enfants","Bébés","Remarques"].map(q).join(";")];
- rows.forEach(r=>lines.push([q(r[0]),q(r[1]),q(r[2]),q(r[3]?'="'+String(r[3]).replace(/"/g,"")+'"':""),q(r[4]),q(r[5]),q(r[6]),q("")].join(";")));
+ const lines=[spec.headers.map(h=>q(h[0])).join(";")];
+ spec.rows.forEach(r=>lines.push(r.map((v,k)=>q(spec.headers[k][0]==="Téléphone"&&v?'="'+String(v).replace(/"/g,"")+'"':v)).join(";")));
  const blob=new Blob(["\ufeff"+lines.join("\r\n")],{type:"text/csv;charset=utf-8"});
  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="liste-invites-reveillon-2027.csv";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
 }
-
 function guestParts(d){
  if(d.adults!==undefined||d.children!==undefined||d.babies!==undefined)return{a:Number(d.adults)||0,c:Number(d.children)||0,b:Number(d.babies)||0};
  return{a:Number(d.count)||1,c:0,b:0};
+}
+function guestTotal(d){const g=guestParts(d);return g.a+g.c+g.b}
+function compositionDiff(o,n){
+ const parts=[];
+ const f=(x,y,one,many)=>{const dl=y-x;if(dl)parts.push((dl>0?"+":"-")+Math.abs(dl)+" "+(Math.abs(dl)>1?many:one))};
+ f(o.a,n.a,"adulte","adultes");f(o.c,n.c,"enfant","enfants");f(o.b,n.b,"bébé","bébés");
+ return parts.join(", ");
+}
+function makeEditBox(s,d){
+ const box=document.createElement("div");box.style.cssText="width:100%;margin-top:10px;padding:14px;border:1px dashed #b88a35;border-radius:4px;background:#fffaf0";
+ const old=guestParts(d);
+ const t=document.createElement("div");t.className="notice";t.textContent="Modifier la composition de l’invitation (le restaurant sera averti de la modification) :";
+ const g=document.createElement("div");g.style.cssText="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0";
+ const mkIn=(label,val)=>{const w=document.createElement("div"),l=document.createElement("label"),inp=document.createElement("input");l.textContent=label;inp.type="number";inp.min="0";inp.max="30";inp.value=val;w.append(l,inp);g.append(w);return inp};
+ const ia=mkIn("Adultes",old.a),ic=mkIn("Enfants",old.c),ib=mkIn("Bébés",old.b);
+ const act=document.createElement("div");act.className="actions";
+ const save=document.createElement("button");save.className="primary";save.textContent="Enregistrer la modification";
+ const close=document.createElement("button");close.className="secondary";close.textContent="Fermer";close.onclick=()=>box.classList.add("hidden");
+ save.onclick=async()=>{
+  const a=Number(ia.value),c=Number(ic.value),b=Number(ib.value),ok=n=>Number.isInteger(n)&&n>=0&&n<=30;
+  if(!ok(a)||!ok(c)||!ok(b)||a<1){alert("Veuillez saisir au moins 1 adulte (nombres de 0 à 30).");return}
+  const diff=compositionDiff(old,{a,c,b});
+  if(!diff){alert("Aucune modification à enregistrer.");return}
+  if(!confirm("Confirmer la modification pour "+(d.name||"cet invité")+" ("+diff+") ? Le restaurant sera averti."))return;
+  save.disabled=true;
+  try{await updateDoc(doc(db,"invitations",s.id),{adults:a,children:c,babies:b,count:a+c+b,modifiedAt:serverTimestamp(),modification:diff,modifiedBy:auth.currentUser.uid})}
+  catch(e){save.disabled=false;alert("Impossible d’enregistrer la modification : "+e.message);console.error(e)}
+ };
+ act.append(save,close);box.append(t,g,act);return box;
 }
 function guestSummary(d){
  if(d.adults===undefined&&d.children===undefined&&d.babies===undefined){const n=Number(d.count)||1;return n+" "+(n>1?"personnes":"personne")}
@@ -559,13 +603,13 @@ function renderStats(items){
  $("cntActive").textContent=active.length;$("cntHistory").textContent=cancelled;
 }
 function buildRow(s,isHistory){
- const d=s.d,row=document.createElement("div");row.className="invite-row";
+ const d=s.d,row=document.createElement("div");row.className="invite-row";let editBox=null;
  const info=document.createElement("div"),strong=document.createElement("strong"),small=document.createElement("small");
  strong.textContent=fmtNum(d.number)+" · "+(d.name||"Sans nom");
  let status;
  if(isHistory){status="Annulée"+(d.cancelledAt&&d.cancelledAt.toDate?" le "+d.cancelledAt.toDate().toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"}):"")}
  else{status=d.checkedIn?"Entrée enregistrée ✓":"En attente d’arrivée"}
- small.textContent=(d.phone?"Tél : "+d.phone+" | ":"")+"Invités : "+guestSummary(d)+" | Statut : "+status;
+ small.textContent=(d.phone?"Tél : "+d.phone+" | ":"")+"Invités : "+guestSummary(d)+" | Statut : "+status+(d.modification?" | ⚠ Modifié : "+d.modification:"");
  info.append(strong,small);
  const actions=document.createElement("div");actions.className="actions";
  const mk=(cls,txt,fn)=>{const b=document.createElement("button");b.className=cls;b.textContent=txt;b.onclick=fn;return b};
@@ -586,6 +630,7 @@ function buildRow(s,isHistory){
    mk("secondary","Copier le message",()=>copyInvitationMessage(inviteUrl(s.id))),
    qrBtn,
    mk("primary","Imprimer la carte",()=>printCard(d,s.id)),
+   mk("secondary","Modifier les invités",()=>{if(!editBox){editBox=makeEditBox(s,d);row.append(editBox)}else editBox.classList.toggle("hidden")}),
    mk("secondary","Télécharger la carte",()=>downloadCard(d,s.id)),
    mk("danger","Annuler l’invitation",async()=>{if(confirm("Annuler l’invitation de "+d.name+" ? Son lien ne fonctionnera plus. Elle sera conservée dans l’historique.")){try{await updateDoc(doc(db,"invitations",s.id),{cancelled:true,cancelledAt:serverTimestamp(),cancelledBy:auth.currentUser.uid})}catch(e){alert("Impossible d’annuler : "+e.message);console.error(e)}}})
   );
@@ -610,7 +655,7 @@ function loadInvites(){
   act.forEach(i=>area.append(buildRow(i,false)));can.forEach(i=>hist.append(buildRow(i,true)));
  },e=>{area.textContent="Impossible de charger les invitations : "+e.message;console.error(e)});
 }
-$("printListBtn").addEventListener("click",printGuestList);$("csvListBtn").addEventListener("click",exportGuestCsv);
+$("printListBtn").addEventListener("click",()=>printGuestList(false));$("csvListBtn").addEventListener("click",()=>exportGuestCsv(false));
 $("tabActive").addEventListener("click",()=>showTab(false));$("tabHistory").addEventListener("click",()=>showTab(true));
 $("loginBtn").addEventListener("click",async()=>{const err=$("loginError");err.textContent="";try{await signInWithEmailAndPassword(auth,$("loginEmail").value,$("loginPassword").value)}catch(e){err.textContent="تعذر Se connecter. تحقق من البريد وMot de passe."}});
 $("receptionLoginBtn").addEventListener("click",async()=>{const err=$("receptionLoginError");err.textContent="";try{await signInWithEmailAndPassword(auth,$("receptionEmail").value,$("receptionPassword").value)}catch(e){err.textContent="تعذر Se connecter. تحقق من البريد وMot de passe."}});
@@ -654,14 +699,38 @@ function playChime(){
   o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(.4,at+.03);g.gain.exponentialRampToValueAtTime(.0001,at+.55);
   o.connect(g);g.connect(alertCtx.destination);o.start(at);o.stop(at+.6)});
 }
+function pushFeed(card){
+ const feed=$("arrivalFeed");feed.prepend(card);
+ while(feed.children.length>8){const x=[...feed.children].reverse().find(c=>!c.classList.contains("alert"));if(!x)break;x.remove()}
+}
+function playAlarm(){
+ if(!alertCtx)return;
+ const t=alertCtx.currentTime;
+ for(let i=0;i<6;i++){const o=alertCtx.createOscillator(),g=alertCtx.createGain(),at=t+i*.32;
+  o.type="triangle";o.frequency.value=i%2?740:988;g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(.5,at+.03);g.gain.exponentialRampToValueAtTime(.0001,at+.3);
+  o.connect(g);g.connect(alertCtx.destination);o.start(at);o.stop(at+.32)}
+}
+function notifyModification(d,id,p,g){
+ const diff=compositionDiff(p,g);
+ const detail=(d.number?fmtNum(d.number)+" — ":"")+"Nouvelle composition : "+guestSummary(d)+" (total : "+guestTotal(d)+")";
+ const card=document.createElement("div");card.className="arrival alert";
+ const txt=document.createElement("div"),b=document.createElement("b"),sm=document.createElement("small");
+ b.textContent="⚠ MODIFICATION IMPORTANTE — "+(d.name||"Invité");sm.textContent=diff+" · "+detail;txt.append(b,sm);
+ const ok=document.createElement("button");ok.className="secondary";ok.textContent="OK";ok.onclick=()=>card.remove();
+ card.append(txt,ok);pushFeed(card);
+ playAlarm();
+ try{if(navigator.vibrate)navigator.vibrate([500,200,500,200,500,200,800])}catch(e){}
+ document.title="⚠ Modification : "+(d.name||"Invité");
+ try{if("Notification" in window&&Notification.permission==="granted")new Notification("⚠ Modification importante",{body:(d.name||"Invité")+" — "+diff+" — "+detail,tag:"mod-"+id+"-"+Date.now(),requireInteraction:true})}catch(e){}
+}
 function notifyArrival(d,id){
- const present=1+(Number(d.companionCount)||0);
+ const present=guestTotal(d);
  const detail=(d.number?fmtNum(d.number)+" — ":"")+guestSummary(d)+" — présents : "+present;
- const feed=$("arrivalFeed"),card=document.createElement("div");card.className="arrival";
+ const card=document.createElement("div");card.className="arrival";
  const txt=document.createElement("div"),b=document.createElement("b"),sm=document.createElement("small");
  b.textContent="✦ "+(d.name||"Invité")+" vient d’arriver";sm.textContent=detail;txt.append(b,sm);
  const ok=document.createElement("button");ok.className="secondary";ok.textContent="OK";ok.onclick=()=>card.remove();
- card.append(txt,ok);feed.prepend(card);while(feed.children.length>6)feed.lastChild.remove();
+ card.append(txt,ok);pushFeed(card);
  playChime();
  try{if(navigator.vibrate)navigator.vibrate([300,150,300,150,500])}catch(e){}
  document.title="🔔 "+(d.name||"Invité")+" est arrivé";
@@ -671,7 +740,7 @@ function renderRestaurant(){
  const act=restoItems.filter(i=>!i.d.cancelled).slice().reverse();
  act.sort((a,b)=>(Number(a.d.number)||1e12)-(Number(b.d.number)||1e12));
  const arrived=act.filter(i=>i.d.checkedIn);
- const present=arrived.reduce((t,i)=>t+1+(Number(i.d.companionCount)||0),0);
+ const present=arrived.reduce((t,i)=>t+guestTotal(i.d),0);
  const sb=$("restaurantStats");sb.replaceChildren();
  [[act.length,"Invitations"],[arrived.length+" / "+act.length,"Invités arrivés"],[present,"Personnes présentes"]].forEach(([v,l])=>{
   const c=document.createElement("div");c.className="stat";const b=document.createElement("b");b.textContent=v;const sm=document.createElement("small");sm.textContent=l;c.append(b,sm);sb.append(c)});
@@ -684,8 +753,8 @@ function renderRestaurant(){
   const info=document.createElement("div"),strong=document.createElement("strong"),small=document.createElement("small");
   strong.textContent=(d.number?fmtNum(d.number)+" · ":"")+(d.name||"Sans nom");
   let status="En attente d’arrivée";
-  if(d.checkedIn){const when=d.checkedInAt&&d.checkedInAt.toDate?" à "+d.checkedInAt.toDate().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}):"";status="Arrivé ✓"+when+" — présents : "+(1+(Number(d.companionCount)||0))}
-  small.textContent="Invités : "+guestSummary(d)+" | Statut : "+status;
+  if(d.checkedIn){const when=d.checkedInAt&&d.checkedInAt.toDate?" à "+d.checkedInAt.toDate().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}):"";status="Arrivé ✓"+when+" — présents : "+guestTotal(d)}
+  small.textContent="Invités : "+guestSummary(d)+" | Statut : "+status+(d.modification?" | ⚠ Modifié : "+d.modification:"");
   info.append(strong,small);row.append(info);list.append(row);
  });
 }
@@ -695,8 +764,13 @@ function loadRestaurant(){
  const q=query(collection(db,"invitations"),orderBy("createdAt","desc"));
  restoUnsub=onSnapshot(q,snap=>{
   const items=[];snap.forEach(x=>items.push({id:x.id,d:x.data()}));
-  if(restoPrev)items.forEach(i=>{if(!i.d.cancelled&&i.d.checkedIn&&restoPrev[i.id]===false)notifyArrival(i.d,i.id)});
-  restoPrev={};items.forEach(i=>{restoPrev[i.id]=!!i.d.checkedIn});
+  if(restoPrev)items.forEach(i=>{
+   const p=restoPrev[i.id];if(!p||i.d.cancelled)return;
+   if(i.d.checkedIn&&p.ci===false)notifyArrival(i.d,i.id);
+   const g=guestParts(i.d);
+   if(g.a!==p.a||g.c!==p.c||g.b!==p.b)notifyModification(i.d,i.id,p,g);
+  });
+  restoPrev={};items.forEach(i=>{const g=guestParts(i.d);restoPrev[i.id]={ci:!!i.d.checkedIn,a:g.a,c:g.c,b:g.b}});
   restoItems=items;renderRestaurant();
  },e=>{
   const list=$("restaurantList");list.replaceChildren();const m=document.createElement("div");m.className="empty";
@@ -718,6 +792,7 @@ document.addEventListener("visibilitychange",async()=>{
  if(alertsOn&&navigator.wakeLock){try{wakeLock=await navigator.wakeLock.request("screen")}catch(e){}}
 });
 $("restaurantSearch").addEventListener("input",renderRestaurant);
+$("restoCsvBtn").addEventListener("click",()=>exportGuestCsv(true));$("restoPrintBtn").addEventListener("click",()=>printGuestList(true));
 $("restaurantLoginBtn").addEventListener("click",async()=>{const err=$("restaurantLoginError");err.textContent="";try{await signInWithEmailAndPassword(auth,$("restaurantEmail").value,$("restaurantPassword").value)}catch(e){err.textContent="Connexion impossible. Vérifiez l’e-mail et le mot de passe."}});
 $("restaurantLogoutBtn").addEventListener("click",()=>{stopRestaurant();alertsOn=false;signOut(auth)});
 
