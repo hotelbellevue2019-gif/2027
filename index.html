@@ -65,7 +65,7 @@ button:disabled{opacity:.5;cursor:not-allowed;transform:none}
 footer{text-align:center;color:#4a3410;font-size:9px;letter-spacing:.12em;text-transform:uppercase;margin-top:30px}
 
 /* ===== Enveloppe champagne & or ===== */
-.envelope-wrap{perspective:1100px;margin:30px auto 18px;width:min(480px,100%);height:300px;cursor:pointer}
+.envelope-wrap{perspective:1100px;margin:30px auto 18px;width:min(480px,100%);height:300px;cursor:pointer;transition:margin-top 1s ease}
 .envelope{position:relative;width:100%;height:100%;border-radius:3px;overflow:visible;
   background:linear-gradient(135deg,#f7ebcb,#e3cd98 55%,#f3e4bd);
   box-shadow:0 30px 70px #3a2808aa,0 0 0 1px #c49a45,inset 0 0 0 4px #fff4d2}
@@ -83,23 +83,49 @@ footer{text-align:center;color:#4a3410;font-size:9px;letter-spacing:.12em;text-t
   border:3px solid #e8c66a;
   box-shadow:0 5px 16px #000a,0 0 0 2px #8f6521,inset 0 0 0 4px #7d141e,inset 0 2px 6px #ffb0b455;
   text-shadow:0 1px 2px #3a0509;transition:opacity .4s}
-.letter{position:absolute;left:4%;right:4%;top:4%;height:92%;padding:22px 16px;z-index:2;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
-  background:linear-gradient(145deg,#fffef9 0%,#fff8e6 55%,#fbefd0 100%);
-  color:#2e2106;border:1px solid #d4ad62;border-radius:3px;box-shadow:0 8px 28px #3b2b1240;transition:transform 1s ease}
-.letter h2{color:#a8792d;margin:5px 0 9px;font-size:32px}
-.letter p{line-height:1.8;margin:5px 0;font-size:12px;letter-spacing:.025em;color:#3d2e10}
+.letter{position:absolute;left:4%;right:4%;top:4%;height:92%;padding:26px 22px 22px;z-index:2;overflow:hidden;
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;
+  background:linear-gradient(160deg,#fffef9 0%,#fff9e8 55%,#fbefd0 100%);
+  color:#2e2106;border:1px solid #c49a45;border-radius:3px;
+  box-shadow:0 10px 34px #3b2b1255,inset 0 0 0 5px #fffaf0,inset 0 0 0 6px #d9b86c;
+  transition:top 1s ease,height 1s ease}
 .guest{font-family:'Cormorant Garamond',Georgia,serif;font-size:28px;font-weight:bold;color:#8c6121}
+.lt-orn{color:#a8792d;font-size:20px;letter-spacing:8px;margin-bottom:4px}
+.lt-hotel{font-family:'Montserrat',Arial,sans-serif;font-size:11.5px;font-weight:700;letter-spacing:.28em;text-transform:uppercase;color:#7a5314}
+.lt-title{font-family:'Cormorant Garamond',Georgia,serif;font-weight:700;font-size:clamp(30px,6.4vw,38px);line-height:1.08;color:#2e2106;margin:10px 0 0;letter-spacing:.01em}
+.lt-title span{display:block;font-size:1.3em;color:#a8792d;margin-top:2px}
+.lt-rule{width:150px;height:1px;background:linear-gradient(90deg,transparent,#c49a45,transparent);margin:16px auto;position:relative;flex:none}
+.lt-rule:after{content:"◆";position:absolute;left:50%;top:50%;transform:translate(-50%,-52%);background:#fffaf0;padding:0 8px;color:#c49a45;font-size:10px}
+.lt-intro{font-family:'Montserrat',Arial,sans-serif;font-size:14px;line-height:1.7;font-weight:500;color:#2e2106;margin:0 0 14px;max-width:380px}
+.lt-label{font-family:'Montserrat',Arial,sans-serif;font-size:10.5px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:#7a5314;margin-bottom:2px}
+.letter .guest{font-size:clamp(30px,7vw,38px);line-height:1.1;color:#8c6121;margin:2px 0 10px;overflow-wrap:anywhere}
+.lt-pass{display:flex;flex-wrap:wrap;gap:6px 8px;justify-content:center;margin-bottom:14px}
+.lt-pass span{font-family:'Montserrat',Arial,sans-serif;font-size:12.5px;font-weight:700;color:#3d2e10;background:#fff3d0;border:1px solid #d4ad62;border-radius:20px;padding:5px 13px}
+.lt-info{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;width:100%;border-top:1px solid #d4ad62;border-bottom:1px solid #d4ad62;padding:12px 4px;margin-bottom:12px}
+.lt-info b{display:block;font-family:'Montserrat',Arial,sans-serif;font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#7a5314;margin-bottom:3px}
+.lt-info span{font-family:'Montserrat',Arial,sans-serif;font-size:14px;font-weight:600;line-height:1.4;color:#2e2106}
+.lt-note{font-family:'Montserrat',Arial,sans-serif;font-size:12.5px;line-height:1.6;color:#4a3a14;margin:0 0 8px}
+.lt-sign{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-weight:600;font-size:22px;color:#7a5314}
+.practical{margin:22px 0;padding:22px 20px;border:1px solid #b88a35;background:linear-gradient(145deg,#fffaf0ee,#f9ecc8dd);box-shadow:inset 0 0 0 3px #fffaf0,inset 0 0 0 4px #d9b86c88;text-align:left;color:#2e2106}
+.practical h3{font-family:'Cormorant Garamond',Georgia,serif;font-size:27px;color:var(--gold);margin:0 0 10px;text-align:center}
+.practical ul{margin:0;padding:0;list-style:none}
+.practical li{position:relative;padding:9px 0 9px 26px;font-size:14px;line-height:1.65;font-weight:500;border-bottom:1px solid #d9b86c55}
+.practical li:last-child{border-bottom:0}
+.practical li:before{content:"✦";position:absolute;left:2px;top:10px;color:#a8792d;font-size:12px}
+.invite-foot{text-align:center;margin:26px 0 6px;color:#2e2106}
+.invite-foot strong{display:block;font-family:'Cormorant Garamond',Georgia,serif;font-size:27px;color:#2e2106}
+.invite-foot span{display:block;font-size:12px;letter-spacing:.08em;color:#4a3a14;margin:4px 0 10px;font-weight:600}
+.invite-foot p{font-size:13.5px;line-height:1.8;color:#3d2e10;margin:0 auto;max-width:520px}
 .envelope.open .flap{transform:rotateX(180deg);z-index:1}
 .envelope.open .seal{opacity:0}
-.envelope.open .letter{transform:translateY(-112px);z-index:5}
+.envelope.open .letter{top:var(--card-top,-300px);height:var(--card-h,600px);z-index:5}
 
 #qrPreview{background:white;padding:12px;border:1px solid #c9a24b;border-radius:3px;display:inline-block;margin:12px auto}
 #qrPreview img,#qrPreview canvas{display:block;margin:auto}
-.event-details{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:24px 0}
+.event-details{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:24px 0}
 .event-detail{padding:16px 10px;border:1px solid #b88a35;background:linear-gradient(145deg,#fffaf0ee,#f9ecc8dd);text-align:center;box-shadow:inset 0 0 0 3px #fffaf0,inset 0 0 0 4px #d9b86c88}
-.event-detail strong{display:block;color:var(--gold);font-family:'Cormorant Garamond',Georgia,serif;font-size:22px;margin-bottom:5px}
-.event-detail span{font-size:11px;color:#4a3a14;letter-spacing:.06em}
+.event-detail strong{display:block;color:var(--gold);font-family:'Cormorant Garamond',Georgia,serif;font-size:25px;font-weight:700;line-height:1.15;margin-bottom:6px}
+.event-detail span{font-size:12px;font-weight:600;color:#3d2e10;letter-spacing:.1em;text-transform:uppercase}
 .countdown-panel{padding:22px 14px;margin:20px 0;border:1px solid #b88a35;background:linear-gradient(145deg,#fffaf0ee,#f9ecc8dd);text-align:center;box-shadow:inset 0 0 0 3px #fffaf0,inset 0 0 0 4px #d9b86c88}
 .countdown-title{color:var(--gold);font-family:'Cormorant Garamond',Georgia,serif;font-size:26px;font-weight:700;margin-bottom:14px}
 .countdown{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;direction:ltr}
@@ -110,7 +136,7 @@ footer{text-align:center;color:#4a3410;font-size:9px;letter-spacing:.12em;text-t
 .invite-qr h3{font-family:'Cormorant Garamond',Georgia,serif;font-size:25px;margin:0 0 8px;color:#9a6c27}
 #guestQr{display:inline-block;padding:8px;background:white}
 #guestQr img,#guestQr canvas{display:block;width:190px;height:190px}
-.invite-qr p{font-size:10px;line-height:1.6;color:#4c493e;margin:8px 0 0}
+.invite-qr p{font-size:12.5px;line-height:1.6;color:#3d3a30;margin:8px 0 0}
 #reader{width:100%;max-width:520px;margin:15px auto;border:2px solid #c9a24b;border-radius:4px;overflow:hidden;background:#fff}
 .checkin-card{border:1px solid #c9a24b;background:#fffdf6;border-radius:4px;padding:16px;margin-top:15px;line-height:1.9;color:var(--ink)}
 @media(max-width:620px){
@@ -119,8 +145,7 @@ footer{text-align:center;color:#4a3410;font-size:9px;letter-spacing:.12em;text-t
   .grid{grid-template-columns:1fr}.full{grid-column:auto}
   h1{font-size:38px}
   .envelope-wrap{height:250px}
-  .letter{padding:13px 9px}.letter h2{font-size:26px}
-  .envelope.open .letter{transform:translateY(-94px)}
+  .letter{padding:20px 14px 18px}.lt-intro{font-size:13.5px}.lt-info{grid-template-columns:1fr;gap:8px}
   .invite-row{align-items:flex-start}
   .seal{width:56px;height:56px;font-size:22px}
 }
@@ -232,14 +257,26 @@ footer{text-align:center;color:#4a3410;font-size:9px;letter-spacing:.12em;text-t
 <div class="eyebrow">✦ INVITATION PRIVÉE ✦</div>
 <div class="envelope-wrap" id="envelopeButton" role="button" tabindex="0" aria-label="Ouvrir l’enveloppe">
 <div class="envelope" id="envelope">
-<div class="letter"><div style="font-size:28px;color:#a77a35">✧ ✦ ✧</div><h2>Invitation au Réveillon</h2><p>C’est avec grand plaisir que nous vous invitons,</p><div class="guest" id="guestName"></div><p>à célébrer ensemble l’arrivée de la nouvelle année.</p><p><strong id="guestCount"></strong></p><p style="color:#946c2d;font-weight:bold;margin-top:9px">Nous vous souhaitons une merveilleuse année.</p><div style="color:#a77a35">✧ ✦ ✧</div></div>
+<div class="letter">
+<div class="lt-orn">✦</div>
+<div class="lt-hotel">Hôtel Belle Vue Skikda</div>
+<h2 class="lt-title">Réveillon du Nouvel An<span>2027</span></h2>
+<div class="lt-rule"></div>
+<p class="lt-intro">La Direction de l’Hôtel Belle Vue Skikda a l’honneur de vous convier à sa soirée du Réveillon, pour célébrer ensemble l’arrivée de la nouvelle année.</p>
+<div class="lt-label">Invitation destinée à</div>
+<div class="guest" id="guestName"></div>
+<div class="lt-pass"><span id="guestNumber"></span><span id="guestCount"></span></div>
+<div class="lt-info">
+<div><b>Date</b><span id="ltDate"></span></div>
+<div><b>Accueil</b><span id="ltTime"></span></div>
+<div><b>Lieu</b><span id="ltPlace"></span></div>
+</div>
+<p class="lt-note">Merci de présenter le QR code personnel figurant plus bas à votre arrivée.</p>
+<div class="lt-sign">La Direction</div>
+</div>
 <div class="flap"></div><div class="seal">✦</div>
 </div></div><div id="hint" class="hint">Cliquez sur l’enveloppe pour découvrir votre invitation.</div>
-<div class="event-details">
-  <div class="event-detail"><strong>31.12.2026</strong><span>DATE DE LA SOIRÉE</span></div>
-  <div class="event-detail"><strong>20h00</strong><span>ACCUEIL DES INVITÉS</span></div>
-  <div class="event-detail"><strong>Hôtel Belle Vue</strong><span>SKIKDA</span></div>
-</div>
+<div class="event-details" id="eventDetails"></div>
 <div class="countdown-panel">
   <div class="countdown-title" id="countdownTitle">Le compte à rebours commence bientôt</div>
   <div class="countdown" id="countdown">
@@ -255,7 +292,15 @@ footer{text-align:center;color:#4a3410;font-size:9px;letter-spacing:.12em;text-t
   <div id="guestQr" aria-label="Code QR personnel"></div>
   <p>Présentez ce QR code à l’accueil de l’Hôtel Belle Vue.<br>Ce code identifie votre invitation personnelle.</p>
 </div>
-<p class="notice">Une soirée d’exception, des instants précieux et le plaisir de célébrer ensemble le passage à la nouvelle année.</p>
+<div class="practical">
+<h3>Informations pratiques</h3>
+<ul id="practicalList"></ul>
+</div>
+<div class="invite-foot">
+<strong>Hôtel Belle Vue Skikda</strong>
+<span id="footContact"></span>
+<p>Une soirée d’exception, des instants précieux et le plaisir de célébrer ensemble le passage à la nouvelle année.</p>
+</div>
 </section>
 <section id="welcome" class="welcome hidden">
 <div class="eyebrow">✦ BIENVENUE À L’HÔTEL BELLE VUE ✦</div>
@@ -299,17 +344,18 @@ const params = new URLSearchParams(location.search), token = params.get("invite"
 const isAdminRoute = params.has("admin"), isReceptionRoute = params.has("reception"), isRestaurantRoute = params.has("restaurant");
 let audioContext, scanner = null, scannedInvitation = null, adminUnsubscribe = null;
 
-function invitationMessage(url){
- return `Hôtel Belle Vue Skikda vous invite à célébrer le réveillon du Nouvel An 2027.
-
-Votre invitation a été enregistrée avec succès.
-
-Retrouvez votre invitation personnelle en cliquant sur le lien suivant :
-${url}
-
-Nous serons ravis de vous accueillir le 31 décembre 2026 à partir de 20h00.
-
-Hôtel Belle Vue Skikda`;
+function invitationMessage(url,d){
+ const lines=[d&&d.name?"Bonjour "+d.name+",":"Bonjour,","",
+  "L’Hôtel Belle Vue Skikda a le plaisir de vous inviter à sa soirée du Réveillon du Nouvel An 2027.","",
+  "*Date :* "+EVENT.dateLong,
+  "*Accueil :* à partir de "+EVENT.time,
+  "*Lieu :* "+EVENT.venue+", "+EVENT.city.split(",")[0]];
+ if(d&&d.number)lines.push("*Votre invitation :* "+fmtNum(d.number)+" — "+guestSummary(d));
+ if(EVENT.dressCode)lines.push("*Tenue :* "+EVENT.dressCode);
+ lines.push("","Votre invitation personnelle est accessible à l’adresse suivante. Merci de présenter le QR code qu’elle contient à l’accueil le soir de l’événement :",url,"");
+ if(EVENT.phone)lines.push("Pour toute question : "+EVENT.phone,"");
+ lines.push("Dans l’attente de vous accueillir, nous vous adressons nos salutations les plus distinguées.","","La Direction","Hôtel Belle Vue Skikda");
+ return lines.join("\n");
 }
 function waNumber(raw){
  let n=String(raw||"").replace(/[^\d+]/g,"");
@@ -318,14 +364,14 @@ function waNumber(raw){
  else if(n.startsWith("0"))n="213"+n.slice(1);
  return n;
 }
-function sendWhatsApp(phone,url){
+function sendWhatsApp(phone,url,d){
  const n=waNumber(phone);
  if(n.length<8){alert("Aucun numéro de téléphone valide pour cette invitation.");return}
- window.open("https://wa.me/"+n+"?text="+encodeURIComponent(invitationMessage(url)),"_blank");
+ window.open("https://wa.me/"+n+"?text="+encodeURIComponent(invitationMessage(url,d)),"_blank");
 }
-async function copyInvitationMessage(url){
+async function copyInvitationMessage(url,d){
  try{
-  await navigator.clipboard.writeText(invitationMessage(url));
+  await navigator.clipboard.writeText(invitationMessage(url,d));
   alert("Le message d’invitation avec le lien a été copié. Vous pouvez maintenant le coller dans WhatsApp ou SMS.");
  }catch(e){
   alert("Impossible de copier automatiquement. Ouvrez le lien et copiez-le manuellement.");
@@ -341,7 +387,51 @@ function makeTone(){
  try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;audioContext=audioContext||new C();if(audioContext.state==="suspended")audioContext.resume();const now=audioContext.currentTime;
  [[523.25,0,.34],[659.25,.16,.38],[783.99,.32,.48],[1046.5,.52,.75],[783.99,.72,.35],[1046.5,.92,.9]].forEach(([f,t,d])=>{const osc=audioContext.createOscillator(),gain=audioContext.createGain();osc.type="sine";osc.frequency.value=f;gain.gain.setValueAtTime(.0001,now+t);gain.gain.exponentialRampToValueAtTime(.12,now+t+.025);gain.gain.exponentialRampToValueAtTime(.0001,now+t+d);osc.connect(gain);gain.connect(audioContext.destination);osc.start(now+t);osc.stop(now+t+d+.03)})}catch(e){console.warn(e)}
 }
-function openEnvelope(){if(expiredByClock()){showExpired();return}$("envelope").classList.add("open");$("hint").textContent="Nous vous souhaitons une merveilleuse soirée et une année pleine de bonheur.";makeTone()}
+/* ===== Informations de la soirée (modifiables ici) ===== */
+const EVENT={
+ hotel:"Hôtel Belle Vue Skikda",
+ title:"Réveillon du Nouvel An 2027",
+ dateLong:"Jeudi 31 décembre 2026",
+ time:"20h00",
+ venue:"Hôtel Belle Vue",
+ city:"Skikda, Algérie",
+ dressCode:"",   /* facultatif, ex. "Tenue de soirée" : affiché seulement s'il est rempli */
+ phone:"",       /* facultatif, ex. "+213 38 00 00 00" : affiché seulement s'il est rempli */
+ notes:[]        /* lignes supplémentaires facultatives pour « Informations pratiques » */
+};
+function renderEventInfo(){
+ const items=[[EVENT.dateLong,"Date de la soirée"],["À partir de "+EVENT.time,"Accueil des invités"],[EVENT.venue,EVENT.city]];
+ if(EVENT.dressCode)items.push([EVENT.dressCode,"Tenue"]);
+ if(EVENT.phone)items.push([EVENT.phone,"Contact"]);
+ const box=$("eventDetails");box.replaceChildren();
+ items.forEach(([v,l])=>{const c=document.createElement("div");c.className="event-detail";const st=document.createElement("strong");st.textContent=v;const sp=document.createElement("span");sp.textContent=l;c.append(st,sp);box.append(c)});
+ $("ltDate").textContent=EVENT.dateLong;$("ltTime").textContent="À partir de "+EVENT.time;$("ltPlace").textContent=EVENT.venue+", "+EVENT.city.split(",")[0];
+ const lines=["Présentez le QR code ci-dessous à l’accueil : il sera scanné à votre arrivée.","Cette invitation est personnelle et nominative ; elle n’est enregistrée qu’une seule fois, à l’entrée.","L’accueil des invités débute à "+EVENT.time+"."];
+ if(EVENT.dressCode)lines.push("Tenue souhaitée : "+EVENT.dressCode+".");
+ if(EVENT.phone)lines.push("Pour toute question, vous pouvez nous joindre au "+EVENT.phone+".");
+ EVENT.notes.forEach(n=>lines.push(n));
+ const list=$("practicalList");list.replaceChildren();
+ lines.forEach(t=>{const li=document.createElement("li");li.textContent=t;list.append(li)});
+ $("footContact").textContent=EVENT.city+(EVENT.phone?" · Tél : "+EVENT.phone:"");
+}
+function measureLetter(){
+ const env=$("envelope"),letter=env.querySelector(".letter"),wrap=$("envelopeButton");
+ const prev=letter.style.transition;
+ letter.style.transition="none";letter.style.top="0px";letter.style.height="auto";
+ const h=letter.offsetHeight+2,envH=env.offsetHeight;
+ letter.style.top="";letter.style.height="";void letter.offsetHeight;letter.style.transition=prev;
+ env.style.setProperty("--card-h",h+"px");env.style.setProperty("--card-top",(envH-h-14)+"px");
+ wrap.style.marginTop=Math.max(30,h-envH+46)+"px";
+}
+function openEnvelope(){
+ if(expiredByClock()){showExpired();return}
+ if(!$("envelope").classList.contains("open"))measureLetter();
+ $("envelope").classList.add("open");
+ $("hint").textContent="Nous vous souhaitons une merveilleuse soirée et une année pleine de bonheur.";
+ makeTone();
+}
+window.addEventListener("resize",()=>{if($("envelope").classList.contains("open"))measureLetter()});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if($("envelope").classList.contains("open"))measureLetter()});
 let countdownInterval=null;
 function startCountdown(){
  const midnight=new Date("2027-01-01T00:00:00+01:00").getTime();
@@ -386,7 +476,9 @@ async function showInvite(){
  if(data.cancelled){hideAll();$("notFound").classList.remove("hidden");return}
  if(data.checkedIn){showWelcome(data);return}
  $("guestName").textContent=data.name||"Cher invité";
- $("guestCount").textContent="Invitation "+(data.number?fmtNum(data.number)+" — ":"")+"valable pour "+guestSummary(data);
+ $("guestNumber").textContent=data.number?"Invitation N° "+fmtNum(data.number):"Invitation personnelle";
+ $("guestCount").textContent="Valable pour "+guestSummary(data);
+ renderEventInfo();document.title="Invitation — "+EVENT.title+" · "+EVENT.hotel;
  hideAll();$("invitation").classList.remove("hidden");
  $("guestQr").innerHTML="";renderQr($("guestQr"),inviteUrl(token),190);startCountdown();watchCheckin();
  }catch(e){hideAll();$("notFound").classList.remove("hidden");console.error(e)}
@@ -473,13 +565,13 @@ async function createInvitation(){
   const link=document.createElement("a");link.className="link";link.href=url;link.textContent=url;
   const qr=document.createElement("div");qr.id="qrPreview";
   const actions=document.createElement("div");actions.className="actions";
-  const copy=document.createElement("button");copy.className="secondary";copy.textContent="Copier le lien";copy.onclick=()=>copyInvitationMessage(url);
-  const share=document.createElement("button");share.className="secondary";share.textContent="Partager";share.onclick=()=>navigator.share?navigator.share({title:"Hôtel Belle Vue Skikda — Invitation 2027",text:invitationMessage(url)}):copyInvitationMessage(url);
+  const copy=document.createElement("button");copy.className="secondary";copy.textContent="Copier le lien";copy.onclick=()=>copyInvitationMessage(url,cardInfo);
+  const share=document.createElement("button");share.className="secondary";share.textContent="Partager";share.onclick=()=>navigator.share?navigator.share({title:"Hôtel Belle Vue Skikda — Invitation 2027",text:invitationMessage(url,cardInfo)}):copyInvitationMessage(url,cardInfo);
   const download=document.createElement("button");download.className="secondary";download.textContent="Télécharger le QR code";download.onclick=()=>{const img=qr.querySelector("img");const canvas=qr.querySelector("canvas");const src=img?.src||canvas?.toDataURL();if(!src)return;const a=document.createElement("a");a.href=src;a.download="invitation-qr.png";a.click()};
   const cardInfo={number,name:first+" "+last,count,adults,children,babies,phone};
   const printBtn=document.createElement("button");printBtn.className="primary";printBtn.textContent="Imprimer la carte";printBtn.onclick=()=>printCard(cardInfo,created.id);
   const cardBtn=document.createElement("button");cardBtn.className="secondary";cardBtn.textContent="Télécharger la carte";cardBtn.onclick=()=>downloadCard(cardInfo,created.id);
-  const waBtn=document.createElement("button");waBtn.className="primary";waBtn.textContent="Envoyer par WhatsApp";waBtn.onclick=()=>sendWhatsApp(phone,url);
+  const waBtn=document.createElement("button");waBtn.className="primary";waBtn.textContent="Envoyer par WhatsApp";waBtn.onclick=()=>sendWhatsApp(phone,url,cardInfo);
   actions.append(waBtn,copy,share,download,printBtn,cardBtn);result.append(heading,link,qr,actions);renderQr(qr,url,200);
   $("firstName").value="";$("lastName").value="";$("guestPhone").value="";$("guestAdults").value="1";$("guestChildren").value="0";$("guestBabies").value="0";await loadInvites();
  }catch(e){alert("تعذر إنشاء الدعوة: "+e.message);console.error(e)}
@@ -626,8 +718,8 @@ function buildRow(s,isHistory){
    w.document.close();
   });
   actions.append(
-   mk("primary","Envoyer par WhatsApp",()=>sendWhatsApp(d.phone,inviteUrl(s.id))),
-   mk("secondary","Copier le message",()=>copyInvitationMessage(inviteUrl(s.id))),
+   mk("primary","Envoyer par WhatsApp",()=>sendWhatsApp(d.phone,inviteUrl(s.id),d)),
+   mk("secondary","Copier le message",()=>copyInvitationMessage(inviteUrl(s.id),d)),
    qrBtn,
    mk("primary","Imprimer la carte",()=>printCard(d,s.id)),
    mk("secondary","Modifier les invités",()=>{if(!editBox){editBox=makeEditBox(s,d);row.append(editBox)}else editBox.classList.toggle("hidden")}),
