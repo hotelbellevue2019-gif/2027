@@ -179,6 +179,13 @@ footer{text-align:center;color:#4a3410;font-size:9px;letter-spacing:.12em;text-t
 .invite-row.arrived{border-left:5px solid #2f7d4a;background:linear-gradient(110deg,#f3fbec,#e2f2d3)}
 .arrival.alert{border-color:#e0b04a;background:linear-gradient(110deg,#5e0f18,#8f1b27)}
 .arrival.alert b{color:#fff}.arrival.alert small{color:#ffe3a6}
+
+/* ===== Type d'invité et commentaire ===== */
+select,textarea{width:100%;padding:14px;border-radius:3px;border:1px solid #c9a24b;background:#fffdf6;color:var(--ink);font:inherit;outline:none}
+select:focus,textarea:focus{border-color:var(--gold-deep);box-shadow:0 0 0 3px #d4a94455}
+textarea{resize:vertical;min-height:84px;line-height:1.6}
+.comment-line{display:block;margin-top:6px;color:#3d2e10;line-height:1.6;overflow-wrap:anywhere}
+.type-tag{display:inline-block;margin-left:6px;padding:2px 9px;border-radius:12px;font-size:11px;font-weight:700;letter-spacing:.02em;background:#fff3d0;border:1px solid #d4ad62;color:#5a4519}
 </style>
 </head>
 <body>
@@ -211,7 +218,7 @@ footer{text-align:center;color:#4a3410;font-size:9px;letter-spacing:.12em;text-t
 
 <section id="restaurantPanel" class="panel hidden">
 <div class="toolbar"><h2 style="margin:0">Liste des invités</h2><button id="restaurantLogoutBtn" class="secondary">Déconnexion</button></div>
-<p class="notice">Consultez la liste des invités. Vous serez alerté dès qu’un invité est enregistré à l’accueil.</p>
+<p class="notice">Consultez la liste et les statistiques des invités, et téléchargez les cartes d’invitation. Vous serez alerté dès qu’un invité est enregistré à l’accueil.</p>
 <button id="enableAlertsBtn" class="primary wide">Activer les alertes d’arrivée</button>
 <p id="alertStatus" class="notice"></p>
 <div id="arrivalFeed"></div>
@@ -229,11 +236,13 @@ footer{text-align:center;color:#4a3410;font-size:9px;letter-spacing:.12em;text-t
 <div><label for="firstName">Prénom</label><input id="firstName" placeholder="Prénom de l’invité"></div>
 <div><label for="lastName">Nom</label><input id="lastName" placeholder="Nom de l’invité"></div>
 <div class="full"><label for="guestPhone">Numéro de téléphone</label><input id="guestPhone" type="tel" inputmode="tel" autocomplete="off" placeholder="Ex. 0550 00 00 00"></div>
+<div class="full"><label for="guestType">Type d’invité</label><select id="guestType"><option value="">— Choisir —</option><option value="hotel">Client de l’hôtel (hébergé)</option><option value="soiree">Soirée uniquement</option></select></div>
 <div class="full"><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
 <div><label for="guestAdults">Adultes</label><input id="guestAdults" type="number" min="1" max="30" value="1"></div>
 <div><label for="guestChildren">Enfants</label><input id="guestChildren" type="number" min="0" max="30" value="0"></div>
 <div><label for="guestBabies">Bébés</label><input id="guestBabies" type="number" min="0" max="30" value="0"></div>
 </div></div>
+<div class="full"><label for="guestComment">Commentaire (facultatif)</label><textarea id="guestComment" rows="3" maxlength="500" placeholder="Ex. numéro de chambre, demande particulière…"></textarea></div>
 </div>
 <button id="createInvite" class="primary wide">Créer l’invitation et son QR code</button>
 <div id="createdResult" class="status hidden"></div>
@@ -550,16 +559,17 @@ async function printCard(d,id){
 }
 async function createInvitation(){
  if(expiredByClock()){showExpired();return}
- const first=$("firstName").value.trim(),last=$("lastName").value.trim(),phone=$("guestPhone").value.trim(),adults=Number($("guestAdults").value),children=Number($("guestChildren").value),babies=Number($("guestBabies").value);
+ const first=$("firstName").value.trim(),last=$("lastName").value.trim(),phone=$("guestPhone").value.trim(),adults=Number($("guestAdults").value),children=Number($("guestChildren").value),babies=Number($("guestBabies").value),guestType=$("guestType").value,comment=$("guestComment").value.trim();
  const okNum=n=>Number.isInteger(n)&&n>=0&&n<=30;
  if(!first||!last||!okNum(adults)||!okNum(children)||!okNum(babies)||adults<1){alert("Veuillez saisir le prénom, le nom et au moins 1 adulte (nombres de 0 à 30).");return}
  const count=adults+children+babies;
+ if(guestType!=="hotel"&&guestType!=="soiree"){alert("Veuillez choisir le type d’invité : client de l’hôtel ou soirée uniquement.");return}
  if(!/^[+0-9\s().-]{8,20}$/.test(phone)){alert("Veuillez saisir un numéro de téléphone valide.");return}
  const btn=$("createInvite");btn.disabled=true;btn.textContent="Création de l’invitation…";
  try{
   let number=21001;
   try{const last=await getDocs(query(collection(db,"invitations"),orderBy("number","desc"),limit(1)));if(!last.empty)number=Math.max(21000,Number(last.docs[0].data().number)||0)+1}catch(e){console.warn(e)}
-  const created=await addDoc(collection(db,"invitations"),{number,name:first+" "+last,firstName:first,lastName:last,phone,adults,children,babies,count,cancelled:false,createdAt:serverTimestamp(),checkedIn:false,companionCount:null,checkedInAt:null,checkedInBy:null});
+  const created=await addDoc(collection(db,"invitations"),{number,name:first+" "+last,firstName:first,lastName:last,phone,adults,children,babies,count,guestType,comment,cancelled:false,createdAt:serverTimestamp(),checkedIn:false,companionCount:null,checkedInAt:null,checkedInBy:null});
   const url=inviteUrl(created.id),result=$("createdResult");result.classList.remove("hidden");result.replaceChildren();
   const heading=document.createElement("strong");heading.textContent="Invitation "+fmtNum(number)+" créée avec succès";heading.style.color="var(--gold)";
   const link=document.createElement("a");link.className="link";link.href=url;link.textContent=url;
@@ -573,7 +583,7 @@ async function createInvitation(){
   const cardBtn=document.createElement("button");cardBtn.className="secondary";cardBtn.textContent="Télécharger la carte";cardBtn.onclick=()=>downloadCard(cardInfo,created.id);
   const waBtn=document.createElement("button");waBtn.className="primary";waBtn.textContent="Envoyer par WhatsApp";waBtn.onclick=()=>sendWhatsApp(phone,url,cardInfo);
   actions.append(waBtn,copy,share,download,printBtn,cardBtn);result.append(heading,link,qr,actions);renderQr(qr,url,200);
-  $("firstName").value="";$("lastName").value="";$("guestPhone").value="";$("guestAdults").value="1";$("guestChildren").value="0";$("guestBabies").value="0";await loadInvites();
+  $("firstName").value="";$("lastName").value="";$("guestPhone").value="";$("guestType").value="";$("guestComment").value="";$("guestAdults").value="1";$("guestChildren").value="0";$("guestBabies").value="0";await loadInvites();
  }catch(e){alert("تعذر إنشاء الدعوة: "+e.message);console.error(e)}
  finally{btn.disabled=false;btn.textContent="Créer l’invitation et son QR code"}
 }
@@ -593,15 +603,15 @@ function guestRows(list){
   const [prenom,nom]=splitName(i.d),g=guestParts(i.d);
   let status="En attente";
   if(i.d.checkedIn){const w=i.d.checkedInAt&&i.d.checkedInAt.toDate?" "+i.d.checkedInAt.toDate().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}):"";status="Arrivé"+w}
-  return {num:i.d.number?fmtNum(i.d.number):"",nom,prenom,phone:i.d.phone||"",a:g.a,c:g.c,b:g.b,status};
+  return {num:i.d.number?fmtNum(i.d.number):"",nom,prenom,phone:i.d.phone||"",type:typeLabel(i.d.guestType),comment:i.d.comment||"",a:g.a,c:g.c,b:g.b,status};
  });
 }
 function listSpec(resto){
  const base=guestRows(resto?restoItems:lastItems);
- if(resto)return {headers:[["N° invitation","n"],["Nom",""],["Prénom",""],["Adultes","c"],["Enfants","c"],["Bébés","c"],["Statut","t"],["Remarques","r"]],
-  rows:base.map(x=>[x.num,x.nom,x.prenom,x.a,x.c,x.b,x.status,""])};
- return {headers:[["N° invitation","n"],["Nom",""],["Prénom",""],["Téléphone","t"],["Adultes","c"],["Enfants","c"],["Bébés","c"],["Remarques","r"]],
-  rows:base.map(x=>[x.num,x.nom,x.prenom,x.phone,x.a,x.c,x.b,""])};
+ if(resto)return {headers:[["N° invitation","n"],["Nom",""],["Prénom",""],["Type","y"],["Adultes","c"],["Enfants","c"],["Bébés","c"],["Statut","t"],["Remarques","r"]],
+  rows:base.map(x=>[x.num,x.nom,x.prenom,x.type,x.a,x.c,x.b,x.status,x.comment])};
+ return {headers:[["N° invitation","n"],["Nom",""],["Prénom",""],["Téléphone","t"],["Type","y"],["Adultes","c"],["Enfants","c"],["Bébés","c"],["Remarques","r"]],
+  rows:base.map(x=>[x.num,x.nom,x.prenom,x.phone,x.type,x.a,x.c,x.b,x.comment])};
 }
 const escHtml=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function printGuestList(resto){
@@ -614,13 +624,13 @@ function printGuestList(resto){
  const n=spec.rows.length,date=new Date().toLocaleDateString("fr-FR");
  w.document.write('<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Liste des invités — Réveillon 2027</title><style>'
  +'@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Montserrat:wght@400;600&display=swap");'
- +'@page{size:A4;margin:14mm}*{box-sizing:border-box}html,body{margin:0;color:#2e2106;font-family:Montserrat,Arial,sans-serif;font-size:11px;-webkit-print-color-adjust:exact;print-color-adjust:exact}'
+ +'@page{size:'+'A4 landscape'+';margin:14mm}*{box-sizing:border-box}html,body{margin:0;color:#2e2106;font-family:Montserrat,Arial,sans-serif;font-size:11px;-webkit-print-color-adjust:exact;print-color-adjust:exact}'
  +'.head{text-align:center;border-bottom:2px solid #c49a45;padding-bottom:12px;margin-bottom:14px}.eyebrow{letter-spacing:4px;font-size:9px;color:#7a5314;font-weight:600}'
  +'h1{font-family:"Cormorant Garamond",Georgia,serif;font-size:30px;margin:6px 0 2px;color:#2e2106}.meta{color:#5a4519;font-size:11px}'
  +'table{width:100%;border-collapse:collapse}thead{display:table-header-group}tr{page-break-inside:avoid}'
  +'th{background:#2e2106;color:#f6e3a1;font-size:9px;letter-spacing:.1em;text-transform:uppercase;padding:8px;text-align:left;border:1px solid #2e2106}'
  +'td{border:1px solid #c9a24b;padding:8px;height:32px;vertical-align:middle}tbody tr:nth-child(even){background:#fdf6e3}'
- +'.n{width:12%;font-weight:600;white-space:nowrap}.t{width:15%;white-space:nowrap}.c{width:8%;text-align:center}.r{width:22%}'
+ +'.n{width:11%;font-weight:600;white-space:nowrap}.t{width:13%;white-space:nowrap}.c{width:7%;text-align:center}.y{width:13%}.r{width:22%}'
  +'.foot{margin-top:12px;text-align:right;color:#5a4519;font-size:10px}.bar{text-align:center;margin:10px}.bar button{padding:10px 22px;font-size:13px;cursor:pointer}@media print{.bar{display:none}}'
  +'</style></head><body><div class="bar"><button onclick="window.print()">Imprimer</button></div>'
  +'<div class="head"><div class="eyebrow">✦ HÔTEL BELLE VUE SKIKDA ✦</div><h1>Liste des invités — Réveillon 2027</h1><div class="meta">Édité le '+date+' · '+n+' invitation'+(n>1?'s':'')+'</div></div>'
@@ -669,7 +679,24 @@ function makeEditBox(s,d){
   try{await updateDoc(doc(db,"invitations",s.id),{adults:a,children:c,babies:b,count:a+c+b,modifiedAt:serverTimestamp(),modification:diff,modifiedBy:auth.currentUser.uid})}
   catch(e){save.disabled=false;alert("Impossible d’enregistrer la modification : "+e.message);console.error(e)}
  };
- act.append(save,close);box.append(t,g,act);return box;
+
+ const sep=document.createElement("hr");sep.style.cssText="border:0;border-top:1px solid #d9b86c;margin:16px 0 12px";
+ const t2=document.createElement("div");t2.className="notice";t2.textContent="Type d’invité et commentaire (visibles par le restaurant) :";
+ const sel=document.createElement("select");
+ [["","— Choisir —"],["hotel","Client de l’hôtel (hébergé)"],["soiree","Soirée uniquement"]].forEach(([v,l])=>{const o=document.createElement("option");o.value=v;o.textContent=l;sel.append(o)});
+ sel.value=d.guestType||"";sel.style.marginTop="8px";
+ const ta=document.createElement("textarea");ta.rows=3;ta.maxLength=500;ta.value=d.comment||"";ta.placeholder="Commentaire (facultatif)";ta.style.marginTop="10px";
+ const save2=document.createElement("button");save2.className="primary";save2.textContent="Enregistrer le type et le commentaire";
+ save2.onclick=async()=>{
+  const comment=ta.value.trim();
+  if(sel.value===(d.guestType||"")&&comment===(d.comment||"")){alert("Aucune modification à enregistrer.");return}
+  save2.disabled=true;
+  try{await updateDoc(doc(db,"invitations",s.id),{guestType:sel.value,comment,infoModifiedAt:serverTimestamp(),infoModifiedBy:auth.currentUser.uid})}
+  catch(e){alert("Impossible d’enregistrer : "+e.message);console.error(e)}
+  finally{save2.disabled=false}
+ };
+ const act2=document.createElement("div");act2.className="actions";act2.style.marginTop="10px";act2.append(save2);
+ act.append(save,close);box.append(t,g,act,sep,t2,sel,ta,act2);return box;
 }
 function guestSummary(d){
  if(d.adults===undefined&&d.children===undefined&&d.babies===undefined){const n=Number(d.count)||1;return n+" "+(n>1?"personnes":"personne")}
@@ -679,8 +706,9 @@ function guestSummary(d){
  if(g.b)parts.push(g.b+" "+(g.b>1?"bébés":"bébé"));
  return parts.join(" · ");
 }
+function typeLabel(t){return t==="hotel"?"Client de l’hôtel":t==="soiree"?"Soirée uniquement":""}
 function fmtNum(n){return n?("HBV-"+n):"HBV-—"}
-function renderStats(items){
+function renderStats(items,boxId="adminStats",withCounts=true){
  const active=items.filter(i=>!i.d.cancelled),cancelled=items.length-active.length;
  const entered=active.filter(i=>i.d.checkedIn);
  const sum=list=>list.reduce((t,i)=>{const g=guestParts(i.d);t.a+=g.a;t.c+=g.c;t.b+=g.b;return t},{a:0,c:0,b:0});
@@ -690,9 +718,9 @@ function renderStats(items){
   [reg.a,"Adultes inscrits"],[reg.c,"Enfants inscrits"],[reg.b,"Bébés inscrits"],[reg.a+reg.c+reg.b,"Total inscrits"],
   [pre.a,"Adultes présents"],[pre.c,"Enfants présents"],[pre.b,"Bébés présents"],[pre.a+pre.c+pre.b,"Total présents"]
  ];
- const box=$("adminStats");box.replaceChildren();
+ const box=$(boxId);box.replaceChildren();
  cards.forEach(([v,l])=>{const c=document.createElement("div");c.className="stat";const b=document.createElement("b");b.textContent=v;const sm=document.createElement("small");sm.textContent=l;c.append(b,sm);box.append(c)});
- $("cntActive").textContent=active.length;$("cntHistory").textContent=cancelled;
+ if(withCounts){$("cntActive").textContent=active.length;$("cntHistory").textContent=cancelled}
 }
 function buildRow(s,isHistory){
  const d=s.d,row=document.createElement("div");row.className="invite-row";let editBox=null;
@@ -702,7 +730,9 @@ function buildRow(s,isHistory){
  if(isHistory){status="Annulée"+(d.cancelledAt&&d.cancelledAt.toDate?" le "+d.cancelledAt.toDate().toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"}):"")}
  else{status=d.checkedIn?"Entrée enregistrée ✓":"En attente d’arrivée"}
  small.textContent=(d.phone?"Tél : "+d.phone+" | ":"")+"Invités : "+guestSummary(d)+" | Statut : "+status+(d.modification?" | ⚠ Modifié : "+d.modification:"");
+ if(typeLabel(d.guestType)){const tag=document.createElement("span");tag.className="type-tag";tag.textContent=typeLabel(d.guestType);strong.append(tag)}
  info.append(strong,small);
+ if(d.comment){const cm=document.createElement("small");cm.className="comment-line";cm.textContent="💬 "+d.comment;info.append(cm)}
  const actions=document.createElement("div");actions.className="actions";
  const mk=(cls,txt,fn)=>{const b=document.createElement("button");b.className=cls;b.textContent=txt;b.onclick=fn;return b};
  if(isHistory){
@@ -831,11 +861,7 @@ function notifyArrival(d,id){
 function renderRestaurant(){
  const act=restoItems.filter(i=>!i.d.cancelled).slice().reverse();
  act.sort((a,b)=>(Number(a.d.number)||1e12)-(Number(b.d.number)||1e12));
- const arrived=act.filter(i=>i.d.checkedIn);
- const present=arrived.reduce((t,i)=>t+guestTotal(i.d),0);
- const sb=$("restaurantStats");sb.replaceChildren();
- [[act.length,"Invitations"],[arrived.length+" / "+act.length,"Invités arrivés"],[present,"Personnes présentes"]].forEach(([v,l])=>{
-  const c=document.createElement("div");c.className="stat";const b=document.createElement("b");b.textContent=v;const sm=document.createElement("small");sm.textContent=l;c.append(b,sm);sb.append(c)});
+ renderStats(restoItems,"restaurantStats",false);
  const term=$("restaurantSearch").value.trim().toLowerCase();
  const list=$("restaurantList");list.replaceChildren();
  const shown=act.filter(i=>!term||(String(i.d.name||"")+" "+fmtNum(i.d.number)).toLowerCase().includes(term));
@@ -844,10 +870,15 @@ function renderRestaurant(){
   const d=i.d,row=document.createElement("div");row.className="invite-row"+(d.checkedIn?" arrived":"");
   const info=document.createElement("div"),strong=document.createElement("strong"),small=document.createElement("small");
   strong.textContent=(d.number?fmtNum(d.number)+" · ":"")+(d.name||"Sans nom");
+  if(typeLabel(d.guestType)){const tag=document.createElement("span");tag.className="type-tag";tag.textContent=typeLabel(d.guestType);strong.append(tag)}
   let status="En attente d’arrivée";
   if(d.checkedIn){const when=d.checkedInAt&&d.checkedInAt.toDate?" à "+d.checkedInAt.toDate().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}):"";status="Arrivé ✓"+when+" — présents : "+guestTotal(d)}
   small.textContent="Invités : "+guestSummary(d)+" | Statut : "+status+(d.modification?" | ⚠ Modifié : "+d.modification:"");
-  info.append(strong,small);row.append(info);list.append(row);
+  info.append(strong,small);
+  if(d.comment){const cm=document.createElement("small");cm.className="comment-line";cm.textContent="💬 "+d.comment;info.append(cm)}
+  const acts=document.createElement("div");acts.className="actions";
+  const dl=document.createElement("button");dl.className="secondary";dl.type="button";dl.textContent="Télécharger la carte";dl.onclick=()=>downloadCard(d,i.id);
+  acts.append(dl);row.append(info,acts);list.append(row);
  });
 }
 function loadRestaurant(){
