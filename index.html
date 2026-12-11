@@ -215,9 +215,12 @@ footer{text-align:center;color:#4a3410;font-size:9px;letter-spacing:.12em;text-t
 <button id="enableAlertsBtn" class="primary wide">Activer les alertes d’arrivée</button>
 <p id="alertStatus" class="notice"></p>
 <div id="arrivalFeed"></div>
-<div class="actions" style="margin:12px 0"><button id="restoCsvBtn" class="primary" type="button">Télécharger la liste (Excel)</button><button id="restoPrintBtn" class="secondary" type="button">Imprimer la liste</button></div>
+<div class="actions" style="margin:12px 0"><button id="restoCsvBtn" class="primary" type="button">Télécharger la liste (Excel)</button><button id="restoPrintBtn" class="secondary" type="button">Imprimer la liste</button><button id="restoPrintAllCardsBtn" class="secondary" type="button">Imprimer toutes les invitations</button></div>
+<h2 style="margin:22px 0 8px">Statistiques en direct</h2>
 <div id="restaurantStats" class="stats"></div>
-<input id="restaurantSearch" type="search" placeholder="Rechercher un invité (nom ou numéro)…" style="margin:10px 0">
+<div class="actions" style="margin:12px 0"><button id="restoPrintStatsBtn" class="primary" type="button">Imprimer les statistiques</button><button id="restoCsvStatsBtn" class="secondary" type="button">Exporter les statistiques (Excel)</button></div>
+<h2 style="margin:22px 0 8px">Recherche et impression des invitations</h2>
+<input id="restaurantSearch" type="search" placeholder="Rechercher par nom, prénom ou numéro d’invitation…" style="margin:10px 0">
 <div id="restaurantList" class="admin-list"><div class="empty">Chargement…</div></div>
 </section>
 
@@ -241,6 +244,12 @@ footer{text-align:center;color:#4a3410;font-size:9px;letter-spacing:.12em;text-t
 <div class="tabs"><button id="tabActive" class="primary" type="button">Invitations (<span id="cntActive">0</span>)</button><button id="tabHistory" class="secondary" type="button">Historique des annulations (<span id="cntHistory">0</span>)</button></div>
 <div id="inviteList" class="admin-list"><div class="empty">Chargement des invitations…</div></div>
 <div id="historyList" class="admin-list hidden"></div>
+<hr style="margin:28px 0;border-color:#d7c08b">
+<h2>Gestion des accès utilisateurs</h2>
+<p class="notice">Ajoutez ici le rôle des comptes Firebase Authentication déjà créés. Le compte administrateur principal reste protégé et ne peut pas être remplacé depuis cette page.</p>
+<div class="grid"><div class="full"><label for="roleUid">UID du compte Firebase</label><input id="roleUid" autocomplete="off" placeholder="UID copié depuis Firebase Authentication"></div><div><label for="roleLabel">Nom / description (facultatif)</label><input id="roleLabel" placeholder="Ex. Agent accueil"></div><div><label for="roleValue">Rôle à attribuer</label><select id="roleValue"><option value="reception">Accueil / Réception</option><option value="restaurant">Restaurant</option></select></div></div>
+<div class="actions"><button id="saveRoleBtn" class="primary" type="button">Enregistrer le rôle</button><button id="reloadRolesBtn" class="secondary" type="button">Actualiser les accès</button></div>
+<p id="rolesMessage" class="notice"></p><div id="rolesList" class="admin-list"><div class="empty">Chargement des accès…</div></div>
 </section>
 
 <section id="receptionPanel" class="panel hidden">
@@ -324,7 +333,7 @@ footer{text-align:center;color:#4a3410;font-size:9px;letter-spacing:.12em;text-t
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { getFirestore, collection, doc, addDoc, getDoc, getDocs, deleteDoc, query, orderBy, serverTimestamp, updateDoc, onSnapshot, limit } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getFirestore, collection, doc, getDoc, getDocs, query, orderBy, serverTimestamp, onSnapshot, runTransaction, writeBatch, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyC4floTkGBFoZSd8W7iKN_3iJnKrO15jUg",
@@ -335,14 +344,25 @@ const firebaseConfig = {
   appId: "1:297521319280:web:56067a202f857c0bc5d3b5",
   measurementId: "G-KBM71RH8LE"
 };
-const ADMIN_UID = "coBEXL41PHX4Zqnoi11foTVJdWf2";
-const RECEPTION_UID = "3jiF8bTrq7UpIL2j2WodEwosECM2";
+const ADMIN_UID = "coBEXL41PHX4Zqnoi11foTVJdWf2"; // Compte administrateur principal, non modifiable depuis l’interface
 const EXPIRES_AT = new Date("2026-12-31T23:00:00Z");
 const $ = id => document.getElementById(id);
 const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app);
 const params = new URLSearchParams(location.search), token = params.get("invite");
 const isAdminRoute = params.has("admin"), isReceptionRoute = params.has("reception"), isRestaurantRoute = params.has("restaurant");
-let audioContext, scanner = null, scannedInvitation = null, adminUnsubscribe = null;
+let audioContext, scanner = null, scannedInvitation = null, adminUnsubscribe = null, currentRole = null;
+
+// Les projections publiques et restaurant ne contiennent jamais le téléphone.
+function publicInvitationData(d){return {number:d.number,name:d.name,adults:d.adults,children:d.children,babies:d.babies,count:d.count,cancelled:!!d.cancelled,checkedIn:!!d.checkedIn}}
+function restaurantInvitationData(d){return {number:d.number,name:d.name,adults:d.adults,children:d.children,babies:d.babies,count:d.count,cancelled:!!d.cancelled,checkedIn:!!d.checkedIn,checkedInAt:d.checkedInAt||null,companionCount:d.companionCount??null,modification:d.modification||"",createdAt:d.createdAt||serverTimestamp()}}
+async function updateAllInvitationViews(id, privatePatch, publicPatch, restaurantPatch){
+ const batch=writeBatch(db);
+ batch.update(doc(db,"invitations",id),privatePatch);
+ if(publicPatch)batch.update(doc(db,"publicInvitations",id),publicPatch);
+ if(restaurantPatch)batch.update(doc(db,"restaurantInvitations",id),restaurantPatch);
+ await batch.commit();
+}
+
 
 function invitationMessage(url,d){
  const lines=[d&&d.name?"Bonjour "+d.name+",":"Bonjour,","",
@@ -465,12 +485,12 @@ function showWelcome(data){
 }
 function watchCheckin(){
  if(inviteUnsub){inviteUnsub();inviteUnsub=null}
- inviteUnsub=onSnapshot(doc(db,"invitations",token),s=>{if(!s.exists()||s.data().cancelled){hideAll();$("notFound").classList.remove("hidden")}else if(s.data().checkedIn)showWelcome(s.data())},e=>console.warn(e));
+ inviteUnsub=onSnapshot(doc(db,"publicInvitations",token),s=>{if(!s.exists()||s.data().cancelled){hideAll();$("notFound").classList.remove("hidden")}else if(s.data().checkedIn)showWelcome(s.data())},e=>{console.warn(e);hideAll();$("notFound").classList.remove("hidden")});
 }
 async function showInvite(){
  if(expiredByClock()){showExpired();return}
  if(!token){hideAll();$("notFound").classList.remove("hidden");return}
- try{const snap=await getDoc(doc(db,"invitations",token));if(expiredByClock()){showExpired();return}
+ try{const snap=await getDoc(doc(db,"publicInvitations",token));if(expiredByClock()){showExpired();return}
  if(!snap.exists()){hideAll();$("notFound").classList.remove("hidden");return}
  const data=snap.data();
  if(data.cancelled){hideAll();$("notFound").classList.remove("hidden");return}
@@ -550,6 +570,7 @@ async function printCard(d,id){
 }
 async function createInvitation(){
  if(expiredByClock()){showExpired();return}
+ if(!currentRole||currentRole!=="admin"){alert("Accès réservé à l’administration.");return}
  const first=$("firstName").value.trim(),last=$("lastName").value.trim(),phone=$("guestPhone").value.trim(),adults=Number($("guestAdults").value),children=Number($("guestChildren").value),babies=Number($("guestBabies").value);
  const okNum=n=>Number.isInteger(n)&&n>=0&&n<=30;
  if(!first||!last||!okNum(adults)||!okNum(children)||!okNum(babies)||adults<1){alert("Veuillez saisir le prénom, le nom et au moins 1 adulte (nombres de 0 à 30).");return}
@@ -557,24 +578,28 @@ async function createInvitation(){
  if(!/^[+0-9\s().-]{8,20}$/.test(phone)){alert("Veuillez saisir un numéro de téléphone valide.");return}
  const btn=$("createInvite");btn.disabled=true;btn.textContent="Création de l’invitation…";
  try{
-  let number=21001;
-  try{const last=await getDocs(query(collection(db,"invitations"),orderBy("number","desc"),limit(1)));if(!last.empty)number=Math.max(21000,Number(last.docs[0].data().number)||0)+1}catch(e){console.warn(e)}
-  const created=await addDoc(collection(db,"invitations"),{number,name:first+" "+last,firstName:first,lastName:last,phone,adults,children,babies,count,cancelled:false,createdAt:serverTimestamp(),checkedIn:false,companionCount:null,checkedInAt:null,checkedInBy:null});
-  const url=inviteUrl(created.id),result=$("createdResult");result.classList.remove("hidden");result.replaceChildren();
+  const privateRef=doc(collection(db,"invitations")), publicRef=doc(db,"publicInvitations",privateRef.id), restaurantRef=doc(db,"restaurantInvitations",privateRef.id), counterRef=doc(db,"counters","invitationNumber");
+  const now=serverTimestamp();let number=0;
+  await runTransaction(db,async tx=>{
+   const counter=await tx.get(counterRef);number=Math.max(21000,Number(counter.exists()?counter.data().lastNumber:21000)||21000)+1;
+   const full={number,name:first+" "+last,firstName:first,lastName:last,phone,adults,children,babies,count,cancelled:false,createdAt:now,checkedIn:false,companionCount:null,checkedInAt:null,checkedInBy:null};
+   tx.set(privateRef,full);tx.set(publicRef,publicInvitationData(full));tx.set(restaurantRef,restaurantInvitationData(full));tx.set(counterRef,{lastNumber:number,updatedAt:now});
+  });
+  const createdId=privateRef.id,url=inviteUrl(createdId),result=$("createdResult");result.classList.remove("hidden");result.replaceChildren();
   const heading=document.createElement("strong");heading.textContent="Invitation "+fmtNum(number)+" créée avec succès";heading.style.color="var(--gold)";
   const link=document.createElement("a");link.className="link";link.href=url;link.textContent=url;
   const qr=document.createElement("div");qr.id="qrPreview";
   const actions=document.createElement("div");actions.className="actions";
+  const cardInfo={number,name:first+" "+last,count,adults,children,babies,phone};
   const copy=document.createElement("button");copy.className="secondary";copy.textContent="Copier le lien";copy.onclick=()=>copyInvitationMessage(url,cardInfo);
   const share=document.createElement("button");share.className="secondary";share.textContent="Partager";share.onclick=()=>navigator.share?navigator.share({title:"Hôtel Belle Vue Skikda — Invitation 2027",text:invitationMessage(url,cardInfo)}):copyInvitationMessage(url,cardInfo);
   const download=document.createElement("button");download.className="secondary";download.textContent="Télécharger le QR code";download.onclick=()=>{const img=qr.querySelector("img");const canvas=qr.querySelector("canvas");const src=img?.src||canvas?.toDataURL();if(!src)return;const a=document.createElement("a");a.href=src;a.download="invitation-qr.png";a.click()};
-  const cardInfo={number,name:first+" "+last,count,adults,children,babies,phone};
-  const printBtn=document.createElement("button");printBtn.className="primary";printBtn.textContent="Imprimer la carte";printBtn.onclick=()=>printCard(cardInfo,created.id);
-  const cardBtn=document.createElement("button");cardBtn.className="secondary";cardBtn.textContent="Télécharger la carte";cardBtn.onclick=()=>downloadCard(cardInfo,created.id);
+  const printBtn=document.createElement("button");printBtn.className="primary";printBtn.textContent="Imprimer la carte";printBtn.onclick=()=>printCard(cardInfo,createdId);
+  const cardBtn=document.createElement("button");cardBtn.className="secondary";cardBtn.textContent="Télécharger la carte";cardBtn.onclick=()=>downloadCard(cardInfo,createdId);
   const waBtn=document.createElement("button");waBtn.className="primary";waBtn.textContent="Envoyer par WhatsApp";waBtn.onclick=()=>sendWhatsApp(phone,url,cardInfo);
   actions.append(waBtn,copy,share,download,printBtn,cardBtn);result.append(heading,link,qr,actions);renderQr(qr,url,200);
-  $("firstName").value="";$("lastName").value="";$("guestPhone").value="";$("guestAdults").value="1";$("guestChildren").value="0";$("guestBabies").value="0";await loadInvites();
- }catch(e){alert("تعذر إنشاء الدعوة: "+e.message);console.error(e)}
+  $("firstName").value="";$("lastName").value="";$("guestPhone").value="";$("guestAdults").value="1";$("guestChildren").value="0";$("guestBabies").value="0";loadInvites();
+ }catch(e){alert("Impossible de créer l’invitation : "+e.message);console.error(e)}
  finally{btn.disabled=false;btn.textContent="Créer l’invitation et son QR code"}
 }
 $("createInvite").addEventListener("click",createInvitation);
@@ -666,7 +691,7 @@ function makeEditBox(s,d){
   if(!diff){alert("Aucune modification à enregistrer.");return}
   if(!confirm("Confirmer la modification pour "+(d.name||"cet invité")+" ("+diff+") ? Le restaurant sera averti."))return;
   save.disabled=true;
-  try{await updateDoc(doc(db,"invitations",s.id),{adults:a,children:c,babies:b,count:a+c+b,modifiedAt:serverTimestamp(),modification:diff,modifiedBy:auth.currentUser.uid})}
+  try{const patch={adults:a,children:c,babies:b,count:a+c+b,modifiedAt:serverTimestamp(),modification:diff,modifiedBy:auth.currentUser.uid};await updateAllInvitationViews(s.id,patch,{adults:a,children:c,babies:b,count:a+c+b},{adults:a,children:c,babies:b,count:a+c+b,modification:diff})}
   catch(e){save.disabled=false;alert("Impossible d’enregistrer la modification : "+e.message);console.error(e)}
  };
  act.append(save,close);box.append(t,g,act);return box;
@@ -707,8 +732,8 @@ function buildRow(s,isHistory){
  const mk=(cls,txt,fn)=>{const b=document.createElement("button");b.className=cls;b.textContent=txt;b.onclick=fn;return b};
  if(isHistory){
   actions.append(
-   mk("secondary","Restaurer",async()=>{if(confirm("Restaurer l’invitation de "+d.name+" ? Son lien fonctionnera de nouveau.")){try{await updateDoc(doc(db,"invitations",s.id),{cancelled:false,cancelledAt:null,cancelledBy:null})}catch(e){alert("Impossible de restaurer : "+e.message);console.error(e)}}}),
-   mk("danger","Supprimer définitivement",async()=>{if(confirm("Supprimer définitivement l’invitation de "+d.name+" ? Cette action est irréversible.")){try{await deleteDoc(doc(db,"invitations",s.id))}catch(e){alert("Impossible de supprimer : "+e.message);console.error(e)}}})
+   mk("secondary","Restaurer",async()=>{if(confirm("Restaurer l’invitation de "+d.name+" ? Son lien fonctionnera de nouveau.")){try{await updateAllInvitationViews(s.id,{cancelled:false,cancelledAt:null,cancelledBy:null},{cancelled:false},{cancelled:false})}catch(e){alert("Impossible de restaurer : "+e.message);console.error(e)}}}),
+   mk("danger","Supprimer définitivement",async()=>{if(confirm("Supprimer définitivement l’invitation de "+d.name+" ? Cette action est irréversible.")){try{const batch=writeBatch(db);batch.delete(doc(db,"invitations",s.id));batch.delete(doc(db,"publicInvitations",s.id));batch.delete(doc(db,"restaurantInvitations",s.id));await batch.commit()}catch(e){alert("Impossible de supprimer : "+e.message);console.error(e)}}})
   );
  }else{
   const qrBtn=mk("secondary","Afficher le QR code",()=>{
@@ -724,7 +749,7 @@ function buildRow(s,isHistory){
    mk("primary","Imprimer la carte",()=>printCard(d,s.id)),
    mk("secondary","Modifier les invités",()=>{if(!editBox){editBox=makeEditBox(s,d);row.append(editBox)}else editBox.classList.toggle("hidden")}),
    mk("secondary","Télécharger la carte",()=>downloadCard(d,s.id)),
-   mk("danger","Annuler l’invitation",async()=>{if(confirm("Annuler l’invitation de "+d.name+" ? Son lien ne fonctionnera plus. Elle sera conservée dans l’historique.")){try{await updateDoc(doc(db,"invitations",s.id),{cancelled:true,cancelledAt:serverTimestamp(),cancelledBy:auth.currentUser.uid})}catch(e){alert("Impossible d’annuler : "+e.message);console.error(e)}}})
+   mk("danger","Annuler l’invitation",async()=>{if(confirm("Annuler l’invitation de "+d.name+" ? Son lien ne fonctionnera plus. Elle sera conservée dans l’historique.")){try{await updateAllInvitationViews(s.id,{cancelled:true,cancelledAt:serverTimestamp(),cancelledBy:auth.currentUser.uid},{cancelled:true},{cancelled:true})}catch(e){alert("Impossible d’annuler : "+e.message);console.error(e)}}})
   );
  }
  row.append(info,actions);return row;
@@ -749,6 +774,24 @@ function loadInvites(){
 }
 $("printListBtn").addEventListener("click",()=>printGuestList(false));$("csvListBtn").addEventListener("click",()=>exportGuestCsv(false));
 $("tabActive").addEventListener("click",()=>showTab(false));$("tabHistory").addEventListener("click",()=>showTab(true));
+async function saveUserRole(){
+ if(currentRole!=="admin")return;
+ const uid=$("roleUid").value.trim(),role=$("roleValue").value,label=$("roleLabel").value.trim();
+ if(!uid||uid===ADMIN_UID){$("rolesMessage").textContent="UID invalide ou compte administrateur principal non modifiable.";return}
+ if(!/^[A-Za-z0-9_-]{20,128}$/.test(uid)){$("rolesMessage").textContent="Vérifiez l’UID Firebase (20 à 128 caractères).";return}
+ const btn=$("saveRoleBtn");btn.disabled=true;
+ try{await setDoc(doc(db,"userRoles",uid),{role,label,updatedAt:serverTimestamp(),updatedBy:auth.currentUser.uid});$("rolesMessage").textContent="Rôle enregistré. Le compte devra se reconnecter pour appliquer son nouvel accès.";$("roleUid").value="";$("roleLabel").value="";await loadUserRoles()}
+ catch(e){$("rolesMessage").textContent="Enregistrement impossible : "+e.message;console.error(e)}finally{btn.disabled=false}
+}
+async function loadUserRoles(){
+ if(currentRole!=="admin")return;
+ const box=$("rolesList");box.replaceChildren();
+ try{const snap=await getDocs(collection(db,"userRoles"));if(snap.empty){const e=document.createElement("div");e.className="empty";e.textContent="Aucun accès secondaire configuré.";box.append(e);return}
+ snap.forEach(ds=>{const d=ds.data(),row=document.createElement("div");row.className="invite-row";const info=document.createElement("div"),b=document.createElement("strong"),sm=document.createElement("small");b.textContent=(d.label||"Compte utilisateur")+" — "+(d.role==="reception"?"Accueil / Réception":"Restaurant");sm.textContent="UID : "+ds.id;info.append(b,sm);const del=document.createElement("button");del.className="danger";del.textContent="Retirer l’accès";del.onclick=async()=>{if(!confirm("Retirer le rôle de ce compte ? Le compte Firebase ne sera pas supprimé."))return;try{await deleteDoc(doc(db,"userRoles",ds.id));await loadUserRoles()}catch(e){alert("Suppression du rôle impossible : "+e.message)}};row.append(info,del);box.append(row)})
+ }catch(e){const m=document.createElement("div");m.className="empty";m.textContent="Impossible de charger les rôles : "+e.message;box.append(m)}
+}
+$("saveRoleBtn").addEventListener("click",saveUserRole);
+$("reloadRolesBtn").addEventListener("click",loadUserRoles);
 $("loginBtn").addEventListener("click",async()=>{const err=$("loginError");err.textContent="";try{await signInWithEmailAndPassword(auth,$("loginEmail").value,$("loginPassword").value)}catch(e){err.textContent="تعذر Se connecter. تحقق من البريد وMot de passe."}});
 $("receptionLoginBtn").addEventListener("click",async()=>{const err=$("receptionLoginError");err.textContent="";try{await signInWithEmailAndPassword(auth,$("receptionEmail").value,$("receptionPassword").value)}catch(e){err.textContent="تعذر Se connecter. تحقق من البريد وMot de passe."}});
 $("logoutBtn").addEventListener("click",()=>signOut(auth));$("receptionLogoutBtn").addEventListener("click",()=>{stopScanner();signOut(auth)});$("refreshBtn").addEventListener("click",loadInvites);
@@ -766,7 +809,7 @@ async function handleScan(decodedText){
  const details=document.createElement("p");details.textContent=(data.number?fmtNum(data.number)+" — ":"")+"Prénom de l’invité: "+data.name+(data.phone?" — Tél : "+data.phone:"")+" — Invités : "+guestSummary(data);
  const confirmBtn=document.createElement("button");confirmBtn.className="primary wide";confirmBtn.textContent="Confirmer l’entrée";
  confirmBtn.onclick=async()=>{const companions=Math.max(0,(Number(data.count)||1)-1);
- confirmBtn.disabled=true;try{await updateDoc(doc(db,"invitations",id),{companionCount:companions,checkedIn:true,checkedInAt:serverTimestamp(),checkedInBy:auth.currentUser.uid});$("scanMessage").textContent="Entrée enregistrée avec succès dans le système.";card.replaceChildren();const success=document.createElement("strong");success.textContent="Entrée confirmée pour "+data.name+" avec succès.";card.append(success,document.createElement("br"));const countText=document.createElement("span");countText.textContent="Invités : "+guestSummary(data);card.append(countText);scannedInvitation=null}catch(e){alert("Impossible d’enregistrer l’entrée : "+e.message);confirmBtn.disabled=false;console.error(e)}};
+ confirmBtn.disabled=true;try{const checkedAt=serverTimestamp();await updateAllInvitationViews(id,{companionCount:companions,checkedIn:true,checkedInAt:checkedAt,checkedInBy:auth.currentUser.uid},{checkedIn:true},{checkedIn:true,checkedInAt:checkedAt,companionCount:companions});$("scanMessage").textContent="Entrée enregistrée avec succès dans le système.";card.replaceChildren();const success=document.createElement("strong");success.textContent="Entrée confirmée pour "+data.name+" avec succès.";card.append(success,document.createElement("br"));const countText=document.createElement("span");countText.textContent="Invités : "+guestSummary(data);card.append(countText);scannedInvitation=null}catch(e){alert("Impossible d’enregistrer l’entrée : "+e.message);confirmBtn.disabled=false;console.error(e)}};
  card.append(title,details,confirmBtn);$("scanMessage").textContent="Invitation valide. Vérifiez les informations puis confirmez l’entrée.";
  }catch(e){$("scanMessage").textContent="Impossible de vérifier l’invitation : "+e.message;console.error(e)}
 }
@@ -828,17 +871,57 @@ function notifyArrival(d,id){
  document.title="🔔 "+(d.name||"Invité")+" est arrivé";
  try{if("Notification" in window&&Notification.permission==="granted")new Notification("✦ Arrivée d’un invité",{body:(d.name||"Invité")+" — "+detail,tag:"arrival-"+id})}catch(e){}
 }
+
+function restaurantMetrics(){
+ const active=restoItems.filter(i=>!i.d.cancelled);
+ const totals=active.reduce((t,i)=>{const g=guestParts(i.d);t.invitations++;t.adults+=g.a;t.children+=g.c;t.babies+=g.b;if(i.d.checkedIn){t.arrivedInvitations++;t.arrivedAdults+=g.a;t.arrivedChildren+=g.c;t.arrivedBabies+=g.b}return t},{invitations:0,adults:0,children:0,babies:0,arrivedInvitations:0,arrivedAdults:0,arrivedChildren:0,arrivedBabies:0});
+ totals.people=totals.adults+totals.children+totals.babies;
+ totals.arrived=totals.arrivedAdults+totals.arrivedChildren+totals.arrivedBabies;
+ totals.remaining=Math.max(0,totals.people-totals.arrived);
+ totals.arrivalRate=totals.people?totals.arrived/totals.people*100:0;
+ totals.pendingAdults=totals.adults-totals.arrivedAdults;totals.pendingChildren=totals.children-totals.arrivedChildren;totals.pendingBabies=totals.babies-totals.arrivedBabies;
+ return totals;
+}
+function renderRestaurantStats(){
+ const m=restaurantMetrics(),sb=$("restaurantStats");sb.replaceChildren();
+ const cards=[
+  [m.invitations,"إجمالي الدعوات"],[m.people,"إجمالي الأشخاص"],[m.adults,"البالغون المدعوون"],[m.children,"الأطفال المدعوون"],[m.babies,"الرضع المدعوون"],
+  [m.arrived,"الأشخاص الذين وصلوا"],[m.remaining,"الأشخاص الذين لم يصلوا"],[m.arrivalRate.toFixed(1)+"%","نسبة الحضور"],
+  [m.arrivedAdults,"البالغون الذين وصلوا"],[m.arrivedChildren,"الأطفال الذين وصلوا"],[m.arrivedBabies,"الرضع الذين وصلوا"]
+ ];
+ cards.forEach(([v,l])=>{const c=document.createElement("div");c.className="stat";const b=document.createElement("b");b.textContent=v;const sm=document.createElement("small");sm.textContent=l;c.append(b,sm);sb.append(c)});
+}
+function restaurantStatsRows(){
+ const m=restaurantMetrics();return [["إجمالي الدعوات",m.invitations],["إجمالي الأشخاص المدعوين",m.people],["عدد البالغين",m.adults],["عدد الأطفال",m.children],["عدد الرضع",m.babies],["الأشخاص الذين وصلوا",m.arrived],["الأشخاص الذين لم يصلوا",m.remaining],["نسبة الحضور",m.arrivalRate.toFixed(1)+"%"],["البالغون الذين وصلوا",m.arrivedAdults],["الأطفال الذين وصلوا",m.arrivedChildren],["الرضع الذين وصلوا",m.arrivedBabies],["البالغون الذين لم يصلوا",m.pendingAdults],["الأطفال الذين لم يصلوا",m.pendingChildren],["الرضع الذين لم يصلوا",m.pendingBabies]];
+}
+function printRestaurantStats(){
+ const rows=restaurantStatsRows(),w=window.open("","_blank");if(!w){alert("Autorisez les fenêtres pop-up pour imprimer.");return}
+ const body=rows.map(r=>"<tr><th>"+escHtml(r[0])+"</th><td>"+escHtml(r[1])+"</td></tr>").join("");
+ w.document.write('<!doctype html><html lang="fr"><meta charset="utf-8"><title>Statistiques Restaurant — Réveillon 2027</title><style>@page{size:A4;margin:18mm}body{font:14px Arial;color:#2e2106}h1{text-align:center;color:#7a5314;border-bottom:2px solid #c49a45;padding-bottom:14px}table{width:100%;border-collapse:collapse;margin-top:24px}th,td{padding:12px;border:1px solid #c9a24b;text-align:left}td{text-align:right;font-weight:bold}.foot{text-align:right;margin-top:18px;color:#5a4519}@media print{button{display:none}}</style><h1>Hôtel Belle Vue Skikda<br>Statistiques du Réveillon 2027</h1><table>'+body+'</table><p class="foot">Édité le '+new Date().toLocaleString("fr-FR")+'</p><script>window.onload=()=>setTimeout(()=>window.print(),250)<\/script></html>');w.document.close();
+}
+function exportRestaurantStats(){
+ const rows=[["Statistique","Valeur"],...restaurantStatsRows()],q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
+ const blob=new Blob(["\ufeff"+rows.map(r=>r.map(q).join(";")).join("\r\n")],{type:"text/csv;charset=utf-8"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="statistiques-restaurant-reveillon-2027.csv";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+async function printAllRestaurantCards(){
+ const active=restoItems.filter(i=>!i.d.cancelled).slice().sort((a,b)=>(Number(a.d.number)||0)-(Number(b.d.number)||0));
+ if(!active.length){alert("Aucune invitation active à imprimer.");return}
+ const w=window.open("","_blank");if(!w){alert("Autorisez les fenêtres pop-up pour imprimer.");return}
+ w.document.write("<title>Préparation des invitations…</title><p style='font-family:Arial;padding:30px'>Préparation de "+active.length+" invitations…</p>");
+ try{
+  const cards=[];for(const i of active){const canvas=await buildCard(i.d,i.id);const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",0.88));if(!blob)throw new Error("Création d’une carte impossible");cards.push(URL.createObjectURL(blob))}
+  w.document.open();w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Toutes les invitations — Réveillon 2027</title><style>@page{size:A5 portrait;margin:0}html,body{margin:0;padding:0}.card{display:block;width:148mm;height:210mm;page-break-after:always;break-after:page}.card:last-child{page-break-after:auto;break-after:auto}@media screen{body{background:#ddd}.card{margin:12px auto;box-shadow:0 2px 12px #555}}</style></head><body>'+cards.map(src=>'<img class="card" src="'+src+'">').join('')+'<script>window.onload=()=>setTimeout(()=>window.print(),500);window.onafterprint=()=>setTimeout(()=>{'+cards.map(src=>'URL.revokeObjectURL('+JSON.stringify(src)+');').join('')+'},1000)<\/script></body></html>');w.document.close();
+ }catch(e){w.close();alert("Impossible de préparer les invitations : "+e.message);console.error(e)}
+}
+
 function renderRestaurant(){
  const act=restoItems.filter(i=>!i.d.cancelled).slice().reverse();
  act.sort((a,b)=>(Number(a.d.number)||1e12)-(Number(b.d.number)||1e12));
- const arrived=act.filter(i=>i.d.checkedIn);
- const present=arrived.reduce((t,i)=>t+guestTotal(i.d),0);
- const sb=$("restaurantStats");sb.replaceChildren();
- [[act.length,"Invitations"],[arrived.length+" / "+act.length,"Invités arrivés"],[present,"Personnes présentes"]].forEach(([v,l])=>{
-  const c=document.createElement("div");c.className="stat";const b=document.createElement("b");b.textContent=v;const sm=document.createElement("small");sm.textContent=l;c.append(b,sm);sb.append(c)});
+ renderRestaurantStats();
  const term=$("restaurantSearch").value.trim().toLowerCase();
  const list=$("restaurantList");list.replaceChildren();
- const shown=act.filter(i=>!term||(String(i.d.name||"")+" "+fmtNum(i.d.number)).toLowerCase().includes(term));
+ const shown=act.filter(i=>{const d=i.d;const hay=[d.name,d.number,fmtNum(d.number)].join(" ").toLowerCase();return !term||hay.includes(term)});
  if(!shown.length){const e=document.createElement("div");e.className="empty";e.textContent="Aucun invité.";list.append(e);return}
  shown.forEach(i=>{
   const d=i.d,row=document.createElement("div");row.className="invite-row"+(d.checkedIn?" arrived":"");
@@ -847,13 +930,16 @@ function renderRestaurant(){
   let status="En attente d’arrivée";
   if(d.checkedIn){const when=d.checkedInAt&&d.checkedInAt.toDate?" à "+d.checkedInAt.toDate().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}):"";status="Arrivé ✓"+when+" — présents : "+guestTotal(d)}
   small.textContent="Invités : "+guestSummary(d)+" | Statut : "+status+(d.modification?" | ⚠ Modifié : "+d.modification:"");
-  info.append(strong,small);row.append(info);list.append(row);
+  info.append(strong,small);
+  const actions=document.createElement("div");actions.className="actions";
+  const printBtn=document.createElement("button");printBtn.className="primary";printBtn.type="button";printBtn.textContent="Imprimer la carte";printBtn.onclick=()=>printCard(d,i.id);
+  actions.append(printBtn);row.append(info,actions);list.append(row);
  });
 }
 function loadRestaurant(){
  if(restoUnsub){restoUnsub();restoUnsub=null}
  restoPrev=null;
- const q=query(collection(db,"invitations"),orderBy("createdAt","desc"));
+ const q=query(collection(db,"restaurantInvitations"),orderBy("createdAt","desc"));
  restoUnsub=onSnapshot(q,snap=>{
   const items=[];snap.forEach(x=>items.push({id:x.id,d:x.data()}));
   if(restoPrev)items.forEach(i=>{
@@ -885,22 +971,24 @@ document.addEventListener("visibilitychange",async()=>{
 });
 $("restaurantSearch").addEventListener("input",renderRestaurant);
 $("restoCsvBtn").addEventListener("click",()=>exportGuestCsv(true));$("restoPrintBtn").addEventListener("click",()=>printGuestList(true));
+$("restoPrintAllCardsBtn").addEventListener("click",printAllRestaurantCards);
+$("restoPrintStatsBtn").addEventListener("click",printRestaurantStats);
+$("restoCsvStatsBtn").addEventListener("click",exportRestaurantStats);
 $("restaurantLoginBtn").addEventListener("click",async()=>{const err=$("restaurantLoginError");err.textContent="";try{await signInWithEmailAndPassword(auth,$("restaurantEmail").value,$("restaurantPassword").value)}catch(e){err.textContent="Connexion impossible. Vérifiez l’e-mail et le mot de passe."}});
 $("restaurantLogoutBtn").addEventListener("click",()=>{stopRestaurant();alertsOn=false;signOut(auth)});
 
-onAuthStateChanged(auth,user=>{
+onAuthStateChanged(auth,async user=>{
+ currentRole=null;
  if(token){showInvite();return}
- if(isAdminRoute){
-  hideAll();if(user&&user.uid===ADMIN_UID){$("dashboard").classList.remove("hidden");loadInvites()}
-  else{$("adminLogin").classList.remove("hidden");if(user&&user.uid!==ADMIN_UID){$("loginError").textContent="هذا الحساب ليس حساب الإدارة. سجل الDéconnexion ثم استخدم حساب الإدارة."}}
- }else if(isReceptionRoute){
-  hideAll();if(user&&user.uid===RECEPTION_UID){$("receptionPanel").classList.remove("hidden")}
-  else{$("receptionLogin").classList.remove("hidden");if(user&&user.uid!==RECEPTION_UID){$("receptionLoginError").textContent="هذا الحساب ليس حساب الاستقبال. سجل الDéconnexion ثم استخدم حساب الاستقبال."}}
- }else if(isRestaurantRoute){
-  hideAll();
-  if(user){$("restaurantPanel").classList.remove("hidden");loadRestaurant()}
-  else{stopRestaurant();$("restaurantLogin").classList.remove("hidden")}
- }else{hideAll();$("notFound").classList.remove("hidden");$("notFound").textContent="Veuillez ouvrir votre invitation personnelle ou accéder à l’espace Administration ou Accueil."}
+ if(!user){hideAll();if(isAdminRoute)$("adminLogin").classList.remove("hidden");else if(isReceptionRoute)$("receptionLogin").classList.remove("hidden");else if(isRestaurantRoute)$("restaurantLogin").classList.remove("hidden");else{$("notFound").classList.remove("hidden");$("notFound").textContent="Bienvenue. Utilisez le lien Administration, le lien Accueil ou votre invitation personnelle."}return}
+ try{
+  if(user.uid===ADMIN_UID)currentRole="admin";
+  else{const roleSnap=await getDoc(doc(db,"userRoles",user.uid));currentRole=roleSnap.exists()?roleSnap.data().role:null}
+ }catch(e){console.error("Lecture du rôle impossible",e);currentRole=null}
+ if(isAdminRoute){hideAll();if(currentRole==="admin"){$("dashboard").classList.remove("hidden");loadInvites();loadUserRoles()}else{$("adminLogin").classList.remove("hidden");$("loginError").textContent="Ce compte ne possède pas le rôle administrateur."}}
+ else if(isReceptionRoute){hideAll();if(currentRole==="reception")$("receptionPanel").classList.remove("hidden");else{$("receptionLogin").classList.remove("hidden");$("receptionLoginError").textContent="Ce compte n’est pas autorisé pour l’accueil."}}
+ else if(isRestaurantRoute){hideAll();if(currentRole==="restaurant"){$("restaurantPanel").classList.remove("hidden");loadRestaurant()}else{stopRestaurant();$("restaurantLogin").classList.remove("hidden");$("restaurantLoginError").textContent="Ce compte n’est pas autorisé pour l’espace restaurant."}}
+ else{hideAll();$("notFound").classList.remove("hidden");$("notFound").textContent="Bienvenue. Utilisez le lien Administration, le lien Accueil ou votre invitation personnelle."}
 });
 function start(){
  if(expiredByClock()){showExpired();return}
