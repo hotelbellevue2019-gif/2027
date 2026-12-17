@@ -186,6 +186,10 @@ select:focus,textarea:focus{border-color:var(--gold-deep);box-shadow:0 0 0 3px #
 textarea{resize:vertical;min-height:84px;line-height:1.6}
 .comment-line{display:block;margin-top:6px;color:#3d2e10;line-height:1.6;overflow-wrap:anywhere}
 .type-tag{display:inline-block;margin-left:6px;padding:2px 9px;border-radius:12px;font-size:11px;font-weight:700;letter-spacing:.02em;background:#fff3d0;border:1px solid #d4ad62;color:#5a4519}
+
+.type-tag.g-garantie{background:#d1fae5;border-color:#16a34a;color:#166534}
+.type-tag.g-non_garantie{background:#fee2e2;border-color:#dc2626;color:#991b1b}
+.type-tag.g-gratuite{background:#171717;border-color:#000;color:#fff}
 </style>
 </head>
 <body>
@@ -237,6 +241,7 @@ textarea{resize:vertical;min-height:84px;line-height:1.6}
 <div><label for="lastName">Nom</label><input id="lastName" placeholder="Nom de l’invité"></div>
 <div class="full"><label for="guestPhone">Numéro de téléphone</label><input id="guestPhone" type="tel" inputmode="tel" autocomplete="off" placeholder="Ex. 0550 00 00 00"></div>
 <div class="full"><label for="guestType">Type d’invité</label><select id="guestType"><option value="">— Choisir —</option><option value="hotel">Client de l’hôtel (hébergé)</option><option value="soiree">Soirée uniquement</option></select></div>
+<div class="full"><label for="guestGuarantee">Garantie</label><select id="guestGuarantee"><option value="">— Choisir —</option><option value="garantie">Garantie</option><option value="non_garantie">Non garantie</option><option value="gratuite">Gratuite</option></select></div>
 <div class="full"><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
 <div><label for="guestAdults">Adultes</label><input id="guestAdults" type="number" min="1" max="30" value="1"></div>
 <div><label for="guestChildren">Enfants</label><input id="guestChildren" type="number" min="0" max="30" value="0"></div>
@@ -559,17 +564,18 @@ async function printCard(d,id){
 }
 async function createInvitation(){
  if(expiredByClock()){showExpired();return}
- const first=$("firstName").value.trim(),last=$("lastName").value.trim(),phone=$("guestPhone").value.trim(),adults=Number($("guestAdults").value),children=Number($("guestChildren").value),babies=Number($("guestBabies").value),guestType=$("guestType").value,comment=$("guestComment").value.trim();
+ const first=$("firstName").value.trim(),last=$("lastName").value.trim(),phone=$("guestPhone").value.trim(),adults=Number($("guestAdults").value),children=Number($("guestChildren").value),babies=Number($("guestBabies").value),guestType=$("guestType").value,guarantee=$("guestGuarantee").value,comment=$("guestComment").value.trim();
  const okNum=n=>Number.isInteger(n)&&n>=0&&n<=30;
  if(!first||!last||!okNum(adults)||!okNum(children)||!okNum(babies)||adults<1){alert("Veuillez saisir le prénom, le nom et au moins 1 adulte (nombres de 0 à 30).");return}
  const count=adults+children+babies;
  if(guestType!=="hotel"&&guestType!=="soiree"){alert("Veuillez choisir le type d’invité : client de l’hôtel ou soirée uniquement.");return}
+ if(!["garantie","non_garantie","gratuite"].includes(guarantee)){alert("Veuillez choisir la garantie : Garantie, Non garantie ou Gratuite.");return}
  if(!/^[+0-9\s().-]{8,20}$/.test(phone)){alert("Veuillez saisir un numéro de téléphone valide.");return}
  const btn=$("createInvite");btn.disabled=true;btn.textContent="Création de l’invitation…";
  try{
   let number=21001;
   try{const last=await getDocs(query(collection(db,"invitations"),orderBy("number","desc"),limit(1)));if(!last.empty)number=Math.max(21000,Number(last.docs[0].data().number)||0)+1}catch(e){console.warn(e)}
-  const created=await addDoc(collection(db,"invitations"),{number,name:first+" "+last,firstName:first,lastName:last,phone,adults,children,babies,count,guestType,comment,cancelled:false,createdAt:serverTimestamp(),checkedIn:false,companionCount:null,checkedInAt:null,checkedInBy:null});
+  const created=await addDoc(collection(db,"invitations"),{number,name:first+" "+last,firstName:first,lastName:last,phone,adults,children,babies,count,guestType,guarantee,comment,cancelled:false,createdAt:serverTimestamp(),checkedIn:false,companionCount:null,checkedInAt:null,checkedInBy:null});
   const url=inviteUrl(created.id),result=$("createdResult");result.classList.remove("hidden");result.replaceChildren();
   const heading=document.createElement("strong");heading.textContent="Invitation "+fmtNum(number)+" créée avec succès";heading.style.color="var(--gold)";
   const link=document.createElement("a");link.className="link";link.href=url;link.textContent=url;
@@ -583,7 +589,7 @@ async function createInvitation(){
   const cardBtn=document.createElement("button");cardBtn.className="secondary";cardBtn.textContent="Télécharger la carte";cardBtn.onclick=()=>downloadCard(cardInfo,created.id);
   const waBtn=document.createElement("button");waBtn.className="primary";waBtn.textContent="Envoyer par WhatsApp";waBtn.onclick=()=>sendWhatsApp(phone,url,cardInfo);
   actions.append(waBtn,copy,share,download,printBtn,cardBtn);result.append(heading,link,qr,actions);renderQr(qr,url,200);
-  $("firstName").value="";$("lastName").value="";$("guestPhone").value="";$("guestType").value="";$("guestComment").value="";$("guestAdults").value="1";$("guestChildren").value="0";$("guestBabies").value="0";await loadInvites();
+  $("firstName").value="";$("lastName").value="";$("guestPhone").value="";$("guestType").value="";$("guestGuarantee").value="";$("guestComment").value="";$("guestAdults").value="1";$("guestChildren").value="0";$("guestBabies").value="0";await loadInvites();
  }catch(e){alert("تعذر إنشاء الدعوة: "+e.message);console.error(e)}
  finally{btn.disabled=false;btn.textContent="Créer l’invitation et son QR code"}
 }
@@ -603,15 +609,15 @@ function guestRows(list){
   const [prenom,nom]=splitName(i.d),g=guestParts(i.d);
   let status="En attente";
   if(i.d.checkedIn){const w=i.d.checkedInAt&&i.d.checkedInAt.toDate?" "+i.d.checkedInAt.toDate().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}):"";status="Arrivé"+w}
-  return {num:i.d.number?fmtNum(i.d.number):"",nom,prenom,phone:i.d.phone||"",type:typeLabel(i.d.guestType),comment:i.d.comment||"",a:g.a,c:g.c,b:g.b,status};
+  return {num:i.d.number?fmtNum(i.d.number):"",nom,prenom,phone:i.d.phone||"",type:typeLabel(i.d.guestType),guarantee:guaranteeLabel(i.d.guarantee),comment:i.d.comment||"",a:g.a,c:g.c,b:g.b,status};
  });
 }
 function listSpec(resto){
  const base=guestRows(resto?restoItems:lastItems);
  if(resto)return {headers:[["N° invitation","n"],["Nom",""],["Prénom",""],["Type","y"],["Adultes","c"],["Enfants","c"],["Bébés","c"],["Statut","t"],["Remarques","r"]],
   rows:base.map(x=>[x.num,x.nom,x.prenom,x.type,x.a,x.c,x.b,x.status,x.comment])};
- return {headers:[["N° invitation","n"],["Nom",""],["Prénom",""],["Téléphone","t"],["Type","y"],["Adultes","c"],["Enfants","c"],["Bébés","c"],["Remarques","r"]],
-  rows:base.map(x=>[x.num,x.nom,x.prenom,x.phone,x.type,x.a,x.c,x.b,x.comment])};
+ return {headers:[["N° invitation","n"],["Nom",""],["Prénom",""],["Téléphone","t"],["Type","y"],["Garantie","g"],["Adultes","c"],["Enfants","c"],["Bébés","c"],["Remarques","r"]],
+  rows:base.map(x=>[x.num,x.nom,x.prenom,x.phone,x.type,x.guarantee,x.a,x.c,x.b,x.comment])};
 }
 const escHtml=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function printGuestList(resto){
@@ -630,7 +636,7 @@ function printGuestList(resto){
  +'table{width:100%;border-collapse:collapse}thead{display:table-header-group}tr{page-break-inside:avoid}'
  +'th{background:#2e2106;color:#f6e3a1;font-size:9px;letter-spacing:.1em;text-transform:uppercase;padding:8px;text-align:left;border:1px solid #2e2106}'
  +'td{border:1px solid #c9a24b;padding:8px;height:32px;vertical-align:middle}tbody tr:nth-child(even){background:#fdf6e3}'
- +'.n{width:11%;font-weight:600;white-space:nowrap}.t{width:13%;white-space:nowrap}.c{width:7%;text-align:center}.y{width:13%}.r{width:22%}'
+ +'.n{width:10%;font-weight:600;white-space:nowrap}.t{width:12%;white-space:nowrap}.c{width:6%;text-align:center}.y{width:12%}.g{width:10%}.r{width:18%}'
  +'.foot{margin-top:12px;text-align:right;color:#5a4519;font-size:10px}.bar{text-align:center;margin:10px}.bar button{padding:10px 22px;font-size:13px;cursor:pointer}@media print{.bar{display:none}}'
  +'</style></head><body><div class="bar"><button onclick="window.print()">Imprimer</button></div>'
  +'<div class="head"><div class="eyebrow">✦ HÔTEL BELLE VUE SKIKDA ✦</div><h1>Liste des invités — Réveillon 2027</h1><div class="meta">Édité le '+date+' · '+n+' invitation'+(n>1?'s':'')+'</div></div>'
@@ -680,23 +686,41 @@ function makeEditBox(s,d){
   catch(e){save.disabled=false;alert("Impossible d’enregistrer la modification : "+e.message);console.error(e)}
  };
 
- const sep=document.createElement("hr");sep.style.cssText="border:0;border-top:1px solid #d9b86c;margin:16px 0 12px";
- const t2=document.createElement("div");t2.className="notice";t2.textContent="Type d’invité et commentaire (visibles par le restaurant) :";
- const sel=document.createElement("select");
- [["","— Choisir —"],["hotel","Client de l’hôtel (hébergé)"],["soiree","Soirée uniquement"]].forEach(([v,l])=>{const o=document.createElement("option");o.value=v;o.textContent=l;sel.append(o)});
- sel.value=d.guestType||"";sel.style.marginTop="8px";
+ const mkSep=()=>{const h=document.createElement("hr");h.style.cssText="border:0;border-top:1px solid #d9b86c;margin:16px 0 12px";return h};
+ /* --- nom de l'invité --- */
+ const [pre0,nom0]=splitName(d);
+ const tn=document.createElement("div");tn.className="notice";tn.textContent="Nom de l’invité :";
+ const gn=document.createElement("div");gn.style.cssText="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0";
+ const mkTxt=(label,val)=>{const w=document.createElement("div"),l=document.createElement("label"),inp=document.createElement("input");l.textContent=label;inp.type="text";inp.value=val;inp.maxLength=60;w.append(l,inp);gn.append(w);return inp};
+ const iPre=mkTxt("Prénom",pre0),iNom=mkTxt("Nom",nom0);
+ const saveN=document.createElement("button");saveN.className="primary";saveN.textContent="Enregistrer le nom";
+ saveN.onclick=async()=>{
+  const f=iPre.value.trim(),l=iNom.value.trim();
+  if(!f||!l){alert("Veuillez saisir le prénom et le nom.");return}
+  if(f===pre0&&l===nom0){alert("Aucune modification à enregistrer.");return}
+  saveN.disabled=true;
+  try{await updateDoc(doc(db,"invitations",s.id),{firstName:f,lastName:l,name:f+" "+l,infoModifiedAt:serverTimestamp(),infoModifiedBy:auth.currentUser.uid})}
+  catch(e){alert("Impossible d’enregistrer le nom : "+e.message);console.error(e)}
+  finally{saveN.disabled=false}
+ };
+ const actN=document.createElement("div");actN.className="actions";actN.append(saveN);
+ /* --- type, garantie, commentaire --- */
+ const t2=document.createElement("div");t2.className="notice";t2.textContent="Type d’invité, garantie et commentaire (le restaurant voit le type et le commentaire) :";
+ const mkSel=(opts,val)=>{const x=document.createElement("select");opts.forEach(([v,l])=>{const o=document.createElement("option");o.value=v;o.textContent=l;x.append(o)});x.value=val||"";x.style.marginTop="8px";return x};
+ const sel=mkSel([["","— Type d’invité —"],["hotel","Client de l’hôtel (hébergé)"],["soiree","Soirée uniquement"]],d.guestType);
+ const selG=mkSel([["","— Garantie —"],["garantie","Garantie"],["non_garantie","Non garantie"],["gratuite","Gratuite"]],d.guarantee);
  const ta=document.createElement("textarea");ta.rows=3;ta.maxLength=500;ta.value=d.comment||"";ta.placeholder="Commentaire (facultatif)";ta.style.marginTop="10px";
- const save2=document.createElement("button");save2.className="primary";save2.textContent="Enregistrer le type et le commentaire";
+ const save2=document.createElement("button");save2.className="primary";save2.textContent="Enregistrer le type, la garantie et le commentaire";
  save2.onclick=async()=>{
   const comment=ta.value.trim();
-  if(sel.value===(d.guestType||"")&&comment===(d.comment||"")){alert("Aucune modification à enregistrer.");return}
+  if(sel.value===(d.guestType||"")&&selG.value===(d.guarantee||"")&&comment===(d.comment||"")){alert("Aucune modification à enregistrer.");return}
   save2.disabled=true;
-  try{await updateDoc(doc(db,"invitations",s.id),{guestType:sel.value,comment,infoModifiedAt:serverTimestamp(),infoModifiedBy:auth.currentUser.uid})}
+  try{await updateDoc(doc(db,"invitations",s.id),{guestType:sel.value,guarantee:selG.value,comment,infoModifiedAt:serverTimestamp(),infoModifiedBy:auth.currentUser.uid})}
   catch(e){alert("Impossible d’enregistrer : "+e.message);console.error(e)}
   finally{save2.disabled=false}
  };
  const act2=document.createElement("div");act2.className="actions";act2.style.marginTop="10px";act2.append(save2);
- act.append(save,close);box.append(t,g,act,sep,t2,sel,ta,act2);return box;
+ act.append(save,close);box.append(t,g,act,mkSep(),tn,gn,actN,mkSep(),t2,sel,selG,ta,act2);return box;
 }
 function guestSummary(d){
  if(d.adults===undefined&&d.children===undefined&&d.babies===undefined){const n=Number(d.count)||1;return n+" "+(n>1?"personnes":"personne")}
@@ -707,6 +731,7 @@ function guestSummary(d){
  return parts.join(" · ");
 }
 function typeLabel(t){return t==="hotel"?"Client de l’hôtel":t==="soiree"?"Soirée uniquement":""}
+function guaranteeLabel(g){return g==="garantie"?"Garantie":g==="non_garantie"?"Non garantie":g==="gratuite"?"Gratuite":""}
 function fmtNum(n){return n?("HBV-"+n):"HBV-—"}
 function renderStats(items,boxId="adminStats",withCounts=true){
  const active=items.filter(i=>!i.d.cancelled),cancelled=items.length-active.length;
@@ -731,6 +756,7 @@ function buildRow(s,isHistory){
  else{status=d.checkedIn?"Entrée enregistrée ✓":"En attente d’arrivée"}
  small.textContent=(d.phone?"Tél : "+d.phone+" | ":"")+"Invités : "+guestSummary(d)+" | Statut : "+status+(d.modification?" | ⚠ Modifié : "+d.modification:"");
  if(typeLabel(d.guestType)){const tag=document.createElement("span");tag.className="type-tag";tag.textContent=typeLabel(d.guestType);strong.append(tag)}
+ if(guaranteeLabel(d.guarantee)){const gt=document.createElement("span");gt.className="type-tag g-"+d.guarantee;gt.textContent=guaranteeLabel(d.guarantee);strong.append(gt)}
  info.append(strong,small);
  if(d.comment){const cm=document.createElement("small");cm.className="comment-line";cm.textContent="💬 "+d.comment;info.append(cm)}
  const actions=document.createElement("div");actions.className="actions";
