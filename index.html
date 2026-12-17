@@ -383,6 +383,160 @@ header .sub{color:#e6d8b6}
  #dashboard>.admin-workspace .grid{padding:13px}
 }
 
+
+/* ===== Client invitation: all-gold Belle Vue luxury edition ===== */
+/* These rules activate only on the public guest invitation / welcome screens.
+   Administration, reception and restaurant workspaces keep their navy-gold theme. */
+body:has(#invitation:not(.hidden)),
+body:has(#welcome:not(.hidden)),
+body:has(#expired:not(.hidden)),
+body:has(#notFound:not(.hidden)){
+  color:#4b3510;
+  background:
+    radial-gradient(ellipse at 50% -12%,#fff9e8 0%,#f7e6b6 28%,#dfbd70 66%,#b98b38 100%) fixed !important;
+  background-color:#dfbd70 !important;
+}
+body:has(#invitation:not(.hidden)):before,
+body:has(#welcome:not(.hidden)):before,
+body:has(#expired:not(.hidden)):before,
+body:has(#notFound:not(.hidden)):before{
+  opacity:.38;
+  background-image:radial-gradient(#fff9e8 1px,transparent 1.3px);
+  background-size:30px 30px;
+}
+body:has(#invitation:not(.hidden)):after,
+body:has(#welcome:not(.hidden)):after,
+body:has(#expired:not(.hidden)):after,
+body:has(#notFound:not(.hidden)):after{
+  background:linear-gradient(115deg,transparent 27%,#fff9df55 45%,transparent 60%),
+    radial-gradient(ellipse at 50% 120%,#76501855,transparent 64%);
+}
+body:has(#invitation:not(.hidden)) main,
+body:has(#welcome:not(.hidden)) main,
+body:has(#expired:not(.hidden)) main,
+body:has(#notFound:not(.hidden)) main{
+  width:min(900px,92%);
+  padding-top:28px;
+}
+body:has(#invitation:not(.hidden)) header,
+body:has(#welcome:not(.hidden)) header,
+body:has(#expired:not(.hidden)) header,
+body:has(#notFound:not(.hidden)) header{
+  border:1px solid #c69a48;
+  border-radius:5px;
+  padding:20px 14px 18px;
+  margin:8px 0 24px;
+  background:linear-gradient(145deg,#fffdf6f5,#f3e2b8f2);
+  box-shadow:0 18px 48px #6d4b1760,inset 0 0 0 4px #fffaf0,inset 0 0 0 5px #d9b86c88;
+}
+body:has(#invitation:not(.hidden)) .hotel-logo,
+body:has(#welcome:not(.hidden)) .hotel-logo,
+body:has(#expired:not(.hidden)) .hotel-logo,
+body:has(#notFound:not(.hidden)) .hotel-logo{
+  width:min(280px,74vw);
+  max-height:104px;
+  border:2px solid #c59a4a;
+  box-shadow:0 5px 18px #72501d35,0 0 0 4px #d8b45e18;
+}
+body:has(#invitation:not(.hidden)) header h1,
+body:has(#welcome:not(.hidden)) header h1,
+body:has(#expired:not(.hidden)) header h1,
+body:has(#notFound:not(.hidden)) header h1{
+  color:#765018;
+  text-shadow:0 1px #fff8e3,0 5px 16px #80581733;
+}
+body:has(#invitation:not(.hidden)) header .eyebrow,
+body:has(#welcome:not(.hidden)) header .eyebrow,
+body:has(#expired:not(.hidden)) header .eyebrow,
+body:has(#notFound:not(.hidden)) header .eyebrow{color:#956b25}
+body:has(#invitation:not(.hidden)) header .sub,
+body:has(#welcome:not(.hidden)) header .sub,
+body:has(#expired:not(.hidden)) header .sub,
+body:has(#notFound:not(.hidden)) header .sub{color:#6b5125}
+body:has(#invitation:not(.hidden)) .invitation{margin-top:10px}
+body:has(#invitation:not(.hidden)) .invitation>.eyebrow,
+body:has(#welcome:not(.hidden)) .welcome>.eyebrow{color:#8c6420;letter-spacing:3.5px}
+body:has(#invitation:not(.hidden)) .envelope{
+  background:linear-gradient(135deg,#fff0bd 0%,#d9ad4f 48%,#f8e7b4 100%);
+  box-shadow:0 30px 75px #67450f88,0 0 0 1px #a8792d,inset 0 0 0 4px #fff5d7;
+}
+body:has(#invitation:not(.hidden)) .envelope:before{
+  background:linear-gradient(135deg,#fff7df 0%,#f0d99e 45%,#d7b15f 76%,#fff0c8 100%);
+}
+body:has(#invitation:not(.hidden)) .flap{
+  background:linear-gradient(145deg,#f7e5b5,#c89a42 80%);
+}
+body:has(#invitation:not(.hidden)) .seal{
+  background:radial-gradient(circle at 35% 30%,#fff2c8,#b98932 72%);
+  color:#fff9e6;border-color:#fff0c4;box-shadow:0 4px 14px #64400d66;
+}
+body:has(#invitation:not(.hidden)) .letter{
+  border-color:#c59a4a;
+  background:linear-gradient(145deg,#fffef9 0%,#fff8e8 58%,#f4e4bd 100%);
+  box-shadow:0 18px 48px #72501d55,inset 0 0 0 5px #fffdf5,inset 0 0 0 6px #d9b86c;
+}
+body:has(#invitation:not(.hidden)) .lt-hotel,
+body:has(#invitation:not(.hidden)) .lt-title,
+body:has(#invitation:not(.hidden)) .lt-label,
+body:has(#invitation:not(.hidden)) .lt-sign{color:#916923}
+body:has(#invitation:not(.hidden)) .lt-rule{background:linear-gradient(90deg,transparent,#c39a4d,transparent)}
+body:has(#invitation:not(.hidden)) .lt-pass{
+  border-top:1px solid #d4b56f;border-bottom:1px solid #d4b56f;
+  background:#f8efd9;color:#72501d;
+}
+body:has(#invitation:not(.hidden)) .hint{color:#79551c}
+body:has(#invitation:not(.hidden)) .event-detail,
+body:has(#invitation:not(.hidden)) .countdown-panel,
+body:has(#invitation:not(.hidden)) .practical{
+  border:1px solid #c69a48;
+  background:linear-gradient(145deg,#fffdf6f2,#f5e6c3ee);
+  box-shadow:0 12px 30px #75521b30,inset 0 0 0 3px #fffaf0,inset 0 0 0 4px #d9b86c77;
+}
+body:has(#invitation:not(.hidden)) .event-detail strong,
+body:has(#invitation:not(.hidden)) .countdown-title,
+body:has(#invitation:not(.hidden)) .practical h3{color:#956c29}
+body:has(#invitation:not(.hidden)) .event-detail span,
+body:has(#invitation:not(.hidden)) .practical,
+body:has(#invitation:not(.hidden)) .practical li{color:#493719}
+body:has(#invitation:not(.hidden)) .count-unit{
+  border:1px solid #e2c47c;
+  background:linear-gradient(145deg,#8c6420,#4d350e);
+  box-shadow:inset 0 0 0 2px #ffffff12;
+}
+body:has(#invitation:not(.hidden)) .count-unit b{color:#fff1c8}
+body:has(#invitation:not(.hidden)) .count-unit small{color:#f1dfb0}
+body:has(#invitation:not(.hidden)) .invite-qr{
+  border:3px double #b98b38;
+  box-shadow:0 16px 40px #6a491b55;
+}
+body:has(#invitation:not(.hidden)) .invite-qr h3{color:#956b25}
+body:has(#invitation:not(.hidden)) .invite-foot,
+body:has(#invitation:not(.hidden)) .invite-foot strong{color:#644817}
+body:has(#invitation:not(.hidden)) footer,
+body:has(#welcome:not(.hidden)) footer,
+body:has(#expired:not(.hidden)) footer,
+body:has(#notFound:not(.hidden)) footer{color:#6c501e}
+body:has(#welcome:not(.hidden)) .welcome-card{
+  border:1px solid #c59a4a;
+  background:linear-gradient(145deg,#fffef9 0%,#fff8e6 55%,#f4e2b8 100%);
+  box-shadow:0 25px 70px #65451166,inset 0 0 0 6px #fffaf0,inset 0 0 0 7px #d4ad62;
+}
+body:has(#welcome:not(.hidden)) .welcome-card h2,
+body:has(#welcome:not(.hidden)) .welcome-card .orn{color:#a8792d}
+body:has(#expired:not(.hidden)) .expired,
+body:has(#notFound:not(.hidden)) .expired{
+  border:1px solid #bd9143;background:linear-gradient(145deg,#fffaf0,#f1dfb4);
+  color:#5b4218;box-shadow:0 18px 45px #65451144;
+}
+@media(max-width:560px){
+ body:has(#invitation:not(.hidden)) main,
+ body:has(#welcome:not(.hidden)) main,
+ body:has(#expired:not(.hidden)) main,
+ body:has(#notFound:not(.hidden)) main{width:94%;padding-top:16px}
+ body:has(#invitation:not(.hidden)) header,
+ body:has(#welcome:not(.hidden)) header{padding:16px 10px}
+}
+
 </style>
 </head>
 <body>
