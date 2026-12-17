@@ -537,6 +537,50 @@ body:has(#notFound:not(.hidden)) .expired{
  body:has(#welcome:not(.hidden)) header{padding:16px 10px}
 }
 
+
+/* Administration analytics: circular ratios and compact bar charts */
+.admin-side .stats{display:block}
+.admin-side .side-summary{display:flex;flex-direction:column;gap:13px}
+.admin-side .side-total{padding:11px 8px;text-align:center;border:1px solid #d8b45e66;background:linear-gradient(135deg,#263c5a,#101d32);clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%)}
+.admin-side .side-total-label{display:block;color:#e9d49d;font-size:9px;letter-spacing:.16em}
+.admin-side .side-total strong{display:block;color:#ffe7a5;font:700 34px 'Cormorant Garamond',Georgia,serif;margin-top:2px}
+.admin-side .side-rings{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.admin-side .side-ring-wrap{display:flex;align-items:center;flex-direction:column;gap:4px;text-align:center;padding:9px 4px;border:1px solid #d8b45e44;background:#ffffff08}
+.admin-side .side-ring{width:82px;height:82px;border-radius:50%;display:grid;place-items:center;position:relative;background:conic-gradient(var(--ring-color) var(--ring-value),#ffffff20 0);box-shadow:0 0 0 1px #d8b45e66}
+.admin-side .side-ring:before{content:"";position:absolute;inset:7px;border-radius:50%;background:#12233a;border:1px solid #d8b45e55}
+.admin-side .side-ring b{position:relative;color:#fff0c8;font:700 19px 'Cormorant Garamond',Georgia,serif}
+.admin-side .side-ring-wrap small{font-size:8px;line-height:1.35;color:#f0dfb7}
+.admin-side .side-ring-wrap em{font-style:normal;font-size:9px;color:#cdbb91}
+.admin-side .side-chart{padding:10px;border:1px solid #d8b45e44;background:#ffffff07}
+.admin-side .side-chart-title{font-size:9px;letter-spacing:.12em;color:#e9d49d;font-weight:700;margin-bottom:9px}
+.admin-side .side-bar-row{margin:7px 0}
+.admin-side .side-bar-label{display:flex;justify-content:space-between;gap:8px;color:#f3e7c8;font-size:10px;margin-bottom:4px}
+.admin-side .side-bar-label b{color:#ffe5a0;font-size:11px}
+.admin-side .side-bar-track{height:7px;border-radius:8px;background:#ffffff1b;overflow:hidden}
+.admin-side .side-bar-track i{display:block;height:100%;border-radius:8px;min-width:0;transition:width .35s ease}
+.admin-side .side-mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.admin-side .side-mini{padding:7px 5px;text-align:center;border:1px solid #d8b45e44;background:#ffffff08}
+.admin-side .side-mini b{display:block;color:#ffe7a5;font-size:18px}
+.admin-side .side-mini small{display:block;color:#e8d8b4;font-size:9px}
+.guest-search{margin:16px 0 10px;padding:12px;border:1px solid #d8b45e66;border-radius:8px;background:#fffdf8}
+.guest-search label{display:block;color:#66501f;font-weight:700;font-size:12px;margin-bottom:7px}
+.guest-search input{width:100%;box-sizing:border-box;padding:12px 14px;border:1px solid #c7a45b;border-radius:7px;background:#fff;color:#17243a;font:inherit;outline:none}
+.guest-search input:focus{border-color:#9b7128;box-shadow:0 0 0 3px #d8b45e35}
+.cancel-symbol{width:48px;height:48px;display:grid;place-items:center;margin:0 auto 10px;border-radius:50%;background:#b4232e;color:white;font-size:30px;font-weight:800;box-shadow:0 4px 14px #7f152655}
+#notFound h2{margin:5px 0 8px;color:#b4232e}
+#notFound p{margin:7px auto;max-width:520px}
+@media(max-width:900px){.admin-side .side-summary{display:grid;grid-template-columns:1fr 1fr}.admin-side .side-total,.admin-side .side-mini-grid{grid-column:1/-1}}
+@media(max-width:560px){.admin-side .side-summary{display:flex}.admin-side .side-rings{grid-template-columns:1fr 1fr}.admin-side .side-ring{width:74px;height:74px}}
+/* Public cancellation alert: red, distinct from the gold invitation theme */
+body:has(#notFound:not(.hidden)) #notFound{
+ border:2px solid #c92a36!important;
+ background:linear-gradient(145deg,#fff0f0,#ffe0e0)!important;
+ color:#7e1720!important;
+ box-shadow:0 18px 48px #7f152633!important;
+}
+body:has(#notFound:not(.hidden)) #notFound h2{color:#b4232e!important}
+body:has(#notFound:not(.hidden)) #notFound p{color:#7e1720!important}
+
 </style>
 </head>
 <body>
@@ -611,6 +655,10 @@ body:has(#notFound:not(.hidden)) .expired{
 <div id="createdResult" class="status hidden"></div>
 <div class="actions" style="margin-top:18px"><button id="printListBtn" class="primary" type="button">Imprimer la liste des invités</button><button id="csvListBtn" class="secondary" type="button">Exporter en Excel (CSV)</button></div>
 <div class="tabs"><button id="tabActive" class="primary" type="button">Invitations (<span id="cntActive">0</span>)</button><button id="tabHistory" class="secondary" type="button">Historique des annulations (<span id="cntHistory">0</span>)</button></div>
+<div class="guest-search">
+<label for="guestSearch">Rechercher un client par nom, prénom, numéro ou téléphone</label>
+<input id="guestSearch" type="search" placeholder="Saisir le nom du client…" autocomplete="off">
+</div>
 <div id="inviteList" class="admin-list"><div class="empty">Chargement des invitations…</div></div>
 <div id="historyList" class="admin-list hidden"></div>
 </div></div>
@@ -688,7 +736,7 @@ body:has(#notFound:not(.hidden)) .expired{
 </div>
 </section>
 <section id="expired" class="expired hidden"><div style="font-size:32px">✦</div><h2 style="color:#ffd9a1;margin:5px">Les invitations ont expiré</h2>Nous vous remercions de votre intérêt. La période de validité des invitations pour le Réveillon est terminée.<br>Meilleurs vœux.</section>
-<section id="notFound" class="expired hidden">Désolé, cette invitation est introuvable ou a été annulée par l’administration.</section>
+<section id="notFound" class="expired hidden"><div class="cancel-symbol">!</div><h2>Invitation annulée</h2><p>Cette invitation a été annulée par l’administration et n’est plus valide.</p><p>Merci de contacter l’Hôtel Belle Vue pour toute information complémentaire.</p></section>
 <footer>Invitations · Réveillon 2027</footer>
 </main>
 
@@ -1096,14 +1144,45 @@ function renderStats(items,boxId="adminStats",withCounts=true){
  const active=items.filter(i=>!i.d.cancelled),cancelled=items.length-active.length;
  const entered=active.filter(i=>i.d.checkedIn);
  const sum=list=>list.reduce((t,i)=>{const g=guestParts(i.d);t.a+=g.a;t.c+=g.c;t.b+=g.b;return t},{a:0,c:0,b:0});
- const reg=sum(active),pre=sum(entered);
- const cards=[
-  [active.length,"Invitations actives"],[entered.length+" / "+active.length,"Invitations scannées"],[cancelled,"Annulées"],
-  [reg.a,"Adultes inscrits"],[reg.c,"Enfants inscrits"],[reg.b,"Bébés inscrits"],[reg.a+reg.c+reg.b,"Total inscrits"],
-  [pre.a,"Adultes présents"],[pre.c,"Enfants présents"],[pre.b,"Bébés présents"],[pre.a+pre.c+pre.b,"Total présents"]
- ];
+ const reg=sum(active),pre=sum(entered),total=reg.a+reg.c+reg.b,present=pre.a+pre.c+pre.b;
  const box=$(boxId);box.replaceChildren();
- cards.forEach(([v,l])=>{const c=document.createElement("div");c.className="stat";const b=document.createElement("b");b.textContent=v;const sm=document.createElement("small");sm.textContent=l;c.append(b,sm);box.append(c)});
+ const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e};
+ if(boxId==="adminStats"){
+  const pct=(n,d)=>d?Math.round(n/d*100):0;
+  const guaranteeCounts={
+   garantie:active.filter(i=>i.d.guarantee==="garantie").length,
+   non_garantie:active.filter(i=>i.d.guarantee==="non_garantie").length,
+   gratuite:active.filter(i=>i.d.guarantee==="gratuite").length
+  };
+  const section=make("div","side-summary");
+  const headline=make("div","side-total");headline.append(make("span","side-total-label","TOTAL DES INVITÉS"),make("strong","",String(total)));
+  section.append(headline);
+  const ringGrid=make("div","side-rings");
+  const ring=(label,value,base,color)=>{const wrap=make("div","side-ring-wrap");const r=make("div","side-ring");r.style.setProperty("--ring-value",pct(value,base)+"%");r.style.setProperty("--ring-color",color);r.append(make("b","",pct(value,base)+"%"));wrap.append(r,make("small","",label),make("em","",value+" / "+base));return wrap};
+  ringGrid.append(ring("PRÉSENCE",present,total,"#e8c66f"),ring("INVITATIONS SCANNÉES",entered.length,active.length,"#9fc9b0"));
+  section.append(ringGrid);
+  const bars=make("div","side-chart");
+  bars.append(make("div","side-chart-title","RÉPARTITION DES INVITÉS"));
+  const max=Math.max(reg.a,reg.c,reg.b,1);
+  [["Adultes",reg.a,"#e8c66f"],["Enfants",reg.c,"#c9a5df"],["Bébés",reg.b,"#9fc9b0"]].forEach(([label,value,color])=>{
+   const line=make("div","side-bar-row"),top=make("div","side-bar-label");top.append(make("span","",label),make("b","",String(value)));
+   const track=make("div","side-bar-track"),fill=make("i","");fill.style.width=(value/max*100)+"%";fill.style.background=color;track.append(fill);line.append(top,track);bars.append(line);
+  });
+  section.append(bars);
+  const guarantees=make("div","side-chart"),gtTitle=make("div","side-chart-title","STATUT DES GARANTIES");
+  guarantees.append(gtTitle);
+  [["Garantie",guaranteeCounts.garantie,"#65b985"],["Non garantie",guaranteeCounts.non_garantie,"#e06d6d"],["Gratuite",guaranteeCounts.gratuite,"#aeb4bf"]].forEach(([label,value,color])=>{
+   const line=make("div","side-bar-row"),top=make("div","side-bar-label");top.append(make("span","",label),make("b","",String(value)));
+   const track=make("div","side-bar-track"),fill=make("i","");fill.style.width=(value/Math.max(active.length,1)*100)+"%";fill.style.background=color;track.append(fill);line.append(top,track);guarantees.append(line);
+  });
+  section.append(guarantees);
+  const footer=make("div","side-mini-grid");
+  [[active.length,"Actives"],[cancelled,"Annulées"],[entered.length,"Arrivées"],[Math.max(0,active.length-entered.length),"En attente"]].forEach(([v,l])=>{const cell=make("div","side-mini");cell.append(make("b","",String(v)),make("small","",l));footer.append(cell)});
+  section.append(footer);box.append(section);
+ }else{
+  const cards=[[active.length,"Invitations actives"],[entered.length+" / "+active.length,"Invitations scannées"],[cancelled,"Annulées"],[reg.a,"Adultes inscrits"],[reg.c,"Enfants inscrits"],[reg.b,"Bébés inscrits"],[total,"Total inscrits"],[pre.a,"Adultes présents"],[pre.c,"Enfants présents"],[pre.b,"Bébés présents"],[present,"Total présents"]];
+  cards.forEach(([v,l])=>{const c=make("div","stat"),b=make("b","",String(v)),sm=make("small","",l);c.append(b,sm);box.append(c)});
+ }
  if(withCounts){$("cntActive").textContent=active.length;$("cntHistory").textContent=cancelled}
 }
 function buildRow(s,isHistory){
@@ -1156,13 +1235,16 @@ function loadInvites(){
  adminUnsubscribe=onSnapshot(q,snap=>{
   const items=[];snap.forEach(x=>items.push({id:x.id,d:x.data()}));
   lastItems=items;renderStats(items);area.replaceChildren();hist.replaceChildren();
-  const act=items.filter(i=>!i.d.cancelled),can=items.filter(i=>i.d.cancelled);
-  if(!act.length)area.innerHTML='<div class="empty">Aucune invitation pour le moment.</div>';
-  if(!can.length)hist.innerHTML='<div class="empty">Aucune invitation annulée.</div>';
+  const term=($("guestSearch")?.value||"").trim().toLocaleLowerCase("fr");
+  const matches=i=>!term||[i.d.name,i.d.firstName,i.d.lastName,i.d.phone,fmtNum(i.d.number)].some(v=>String(v||"").toLocaleLowerCase("fr").includes(term));
+  const act=items.filter(i=>!i.d.cancelled&&matches(i)),can=items.filter(i=>i.d.cancelled&&matches(i));
+  if(!act.length)area.innerHTML='<div class="empty">'+(term?'Aucun client ne correspond à cette recherche.':'Aucune invitation pour le moment.')+'</div>';
+  if(!can.length)hist.innerHTML='<div class="empty">'+(term?'Aucun résultat dans l’historique.':'Aucune invitation annulée.')+'</div>';
   act.forEach(i=>area.append(buildRow(i,false)));can.forEach(i=>hist.append(buildRow(i,true)));
  },e=>{area.textContent="Impossible de charger les invitations : "+e.message;console.error(e)});
 }
 $("printListBtn").addEventListener("click",()=>printGuestList(false));$("csvListBtn").addEventListener("click",()=>exportGuestCsv(false));
+$("guestSearch").addEventListener("input",()=>{if(lastItems){const term=$("guestSearch").value.trim().toLocaleLowerCase("fr"),matches=i=>!term||[i.d.name,i.d.firstName,i.d.lastName,i.d.phone,fmtNum(i.d.number)].some(v=>String(v||"").toLocaleLowerCase("fr").includes(term));const a=$("inviteList"),h=$("historyList");a.replaceChildren();h.replaceChildren();const act=lastItems.filter(i=>!i.d.cancelled&&matches(i)),can=lastItems.filter(i=>i.d.cancelled&&matches(i));if(!act.length)a.innerHTML='<div class="empty">'+(term?"Aucun client ne correspond à cette recherche.":"Aucune invitation pour le moment.")+'</div>';if(!can.length)h.innerHTML='<div class="empty">'+(term?"Aucun résultat dans l’historique.":"Aucune invitation annulée.")+'</div>';act.forEach(i=>a.append(buildRow(i,false)));can.forEach(i=>h.append(buildRow(i,true)))}});
 $("tabActive").addEventListener("click",()=>showTab(false));$("tabHistory").addEventListener("click",()=>showTab(true));
 $("loginBtn").addEventListener("click",async()=>{const err=$("loginError");err.textContent="";try{await signInWithEmailAndPassword(auth,$("loginEmail").value,$("loginPassword").value)}catch(e){err.textContent="Connexion impossible. Vérifiez votre adresse e-mail et votre mot de passe."}});
 $("receptionLoginBtn").addEventListener("click",async()=>{const err=$("receptionLoginError");err.textContent="";try{await signInWithEmailAndPassword(auth,$("receptionEmail").value,$("receptionPassword").value)}catch(e){err.textContent="Connexion impossible. Vérifiez votre adresse e-mail et votre mot de passe."}});
