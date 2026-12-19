@@ -627,7 +627,7 @@ body:has(#notFound:not(.hidden)) #notFound p{color:#7e1720!important}
 <button id="enableAlertsBtn" class="primary wide">Activer les alertes d’arrivée</button>
 <p id="alertStatus" class="notice"></p>
 <div id="arrivalFeed"></div>
-<div class="actions" style="margin:12px 0"><button id="restoCsvBtn" class="primary" type="button">Télécharger la liste (Excel)</button><button id="restoPrintBtn" class="secondary" type="button">Imprimer la liste</button></div><div class="actions" style="margin:10px 0"><button id="restoTableCardsBtn" class="primary" type="button">Télécharger les cartes de table (12 par page)</button></div>
+<div class="actions" style="margin:12px 0"><button id="restoCsvBtn" class="primary" type="button">Télécharger la liste (Excel)</button><button id="restoPrintBtn" class="secondary" type="button">Imprimer la liste</button></div><div class="actions" style="margin:10px 0"><button id="restoTableCardsBtn" class="primary" type="button">Télécharger les cartes de table (9 par page)</button></div>
 <div id="restaurantStats" class="stats"></div>
 <input id="restaurantSearch" type="search" placeholder="Rechercher un invité (nom ou numéro)…" style="margin:10px 0">
 <div id="restaurantList" class="admin-list"><div class="empty">Chargement…</div></div>
@@ -1338,11 +1338,11 @@ function printTableTickets(items){
  if(!active.length){alert("Aucune table à imprimer.");return}
  const safe=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const cards=active.map((i,index)=>'<article class="ticket"><div class="brand">HÔTEL BELLE VUE · SKIKDA</div><div class="orn">✦　✧　✦</div><div class="table-label">TABLE</div><div class="table-number">'+(index+1)+'</div><div class="rule"></div><div class="guest-name">'+safe(i.d.name||((i.d.firstName||"")+" "+(i.d.lastName||"")).trim()||"Invité")+'</div><div class="foot">RÉVEILLON 2027</div></article>');
- const pages=[];for(let i=0;i<cards.length;i+=12)pages.push('<section class="sheet">'+cards.slice(i,i+12).join("")+'</section>');
+ const pages=[];for(let i=0;i<cards.length;i+=9)pages.push('<section class="sheet">'+cards.slice(i,i+12).join("")+'</section>');
  const w=window.open("","_blank");if(!w){alert("Autorisez les fenêtres pop-up pour préparer les cartes de table.");return}
  w.document.write('<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>Cartes de table — Hôtel Belle Vue</title><style>'+
  '@page{size:A4 portrait;margin:8mm}*{box-sizing:border-box}html,body{margin:0;font-family:Georgia,"Times New Roman",serif;color:#5b4217;background:#fff}'+
- '.sheet{width:194mm;height:281mm;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,1fr);gap:4mm;page-break-after:always;break-after:page}.sheet:last-child{page-break-after:auto;break-after:auto}'+
+'.sheet{width:194mm;height:281mm;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,67mm);align-content:start;gap:4mm;page-break-after:always;break-after:page}.sheet:last-child{page-break-after:auto;break-after:auto}'+
  '.ticket{position:relative;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:5mm 3mm;border:1.2px solid #bd9444;background:linear-gradient(145deg,#fffdf5,#f5e7c5);outline:1px solid #e0c783;outline-offset:-3px;overflow:hidden}'+
  '.ticket:before,.ticket:after{content:"✧";position:absolute;color:#c19a4b;font-size:18px}.ticket:before{top:3mm;left:4mm}.ticket:after{bottom:3mm;right:4mm}'+
  '.brand{font:700 7pt Arial,sans-serif;letter-spacing:1.3px;color:#8a6525}.orn{color:#bd9444;font-size:12pt;margin:5mm 0 2mm}.table-label{font:700 8pt Arial,sans-serif;letter-spacing:3px;color:#98722d}.table-number{font:700 46pt Georgia,serif;line-height:1.05;color:#a87926;text-shadow:0 1px #fff}.rule{width:65%;height:1px;margin:3mm auto;background:linear-gradient(90deg,transparent,#c29a4b,transparent)}.guest-name{font:700 13pt Georgia,serif;line-height:1.35;color:#3d2c10;overflow-wrap:anywhere;max-width:100%}.foot{font:700 6pt Arial,sans-serif;letter-spacing:1.5px;color:#a17b36;margin-top:5mm}'+
