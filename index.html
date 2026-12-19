@@ -581,6 +581,11 @@ body:has(#notFound:not(.hidden)) #notFound{
 body:has(#notFound:not(.hidden)) #notFound h2{color:#b4232e!important}
 body:has(#notFound:not(.hidden)) #notFound p{color:#7e1720!important}
 
+
+/* Table assignment labels */
+.table-number-tag{display:inline-block;margin-left:7px;padding:3px 9px;border:1px solid #c49a48;border-radius:4px;background:#fff4d5;color:#765018;font-size:10px;font-weight:800;letter-spacing:.04em}
+#adminTableCardsBtn,#restoTableCardsBtn{border-color:#c49a48;background:linear-gradient(135deg,#fff7df,#e7ce91);color:#4b3510}
+
 </style>
 </head>
 <body>
@@ -622,7 +627,7 @@ body:has(#notFound:not(.hidden)) #notFound p{color:#7e1720!important}
 <button id="enableAlertsBtn" class="primary wide">Activer les alertes d’arrivée</button>
 <p id="alertStatus" class="notice"></p>
 <div id="arrivalFeed"></div>
-<div class="actions" style="margin:12px 0"><button id="restoCsvBtn" class="primary" type="button">Télécharger la liste (Excel)</button><button id="restoPrintBtn" class="secondary" type="button">Imprimer la liste</button></div>
+<div class="actions" style="margin:12px 0"><button id="restoCsvBtn" class="primary" type="button">Télécharger la liste (Excel)</button><button id="restoPrintBtn" class="secondary" type="button">Imprimer la liste</button></div><div class="actions" style="margin:10px 0"><button id="restoTableCardsBtn" class="primary" type="button">Télécharger les cartes de table (12 par page)</button></div>
 <div id="restaurantStats" class="stats"></div>
 <input id="restaurantSearch" type="search" placeholder="Rechercher un invité (nom ou numéro)…" style="margin:10px 0">
 <div id="restaurantList" class="admin-list"><div class="empty">Chargement…</div></div>
@@ -653,7 +658,7 @@ body:has(#notFound:not(.hidden)) #notFound p{color:#7e1720!important}
 </div>
 <button id="createInvite" class="primary wide">Créer l’invitation et son QR code</button>
 <div id="createdResult" class="status hidden"></div>
-<div class="actions" style="margin-top:18px"><button id="printListBtn" class="primary" type="button">Imprimer la liste des invités</button><button id="csvListBtn" class="secondary" type="button">Exporter en Excel (CSV)</button></div>
+<div class="actions" style="margin-top:18px"><button id="printListBtn" class="primary" type="button">Imprimer la liste des invités</button><button id="csvListBtn" class="secondary" type="button">Exporter en Excel (CSV)</button></div><div class="actions" style="margin-top:10px"><button id="adminTableCardsBtn" class="secondary" type="button">Imprimer les numéros de table</button></div>
 <div class="tabs"><button id="tabActive" class="primary" type="button">Invitations (<span id="cntActive">0</span>)</button><button id="tabHistory" class="secondary" type="button">Historique des annulations (<span id="cntHistory">0</span>)</button></div>
 <div class="guest-search">
 <label for="guestSearch">Rechercher un client par nom, prénom, numéro ou téléphone</label>
@@ -1188,7 +1193,7 @@ function renderStats(items,boxId="adminStats",withCounts=true){
 function buildRow(s,isHistory){
  const d=s.d,row=document.createElement("div");row.className="invite-row";let editBox=null;
  const info=document.createElement("div"),strong=document.createElement("strong"),small=document.createElement("small");
- strong.textContent=fmtNum(d.number)+" · "+(d.name||"Sans nom");
+ strong.textContent=fmtNum(d.number)+" · "+(d.name||"Sans nom")+" · Table "+(d.tableNumber||"—");
  let status;
  if(isHistory){status="Annulée"+(d.cancelledAt&&d.cancelledAt.toDate?" le "+d.cancelledAt.toDate().toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"}):"")}
  else{status=d.checkedIn?"Entrée enregistrée ✓":"En attente d’arrivée"}
@@ -1237,13 +1242,16 @@ function loadInvites(){
   lastItems=items;renderStats(items);area.replaceChildren();hist.replaceChildren();
   const term=($("guestSearch")?.value||"").trim().toLocaleLowerCase("fr");
   const matches=i=>!term||[i.d.name,i.d.firstName,i.d.lastName,i.d.phone,fmtNum(i.d.number)].some(v=>String(v||"").toLocaleLowerCase("fr").includes(term));
-  const act=items.filter(i=>!i.d.cancelled&&matches(i)),can=items.filter(i=>i.d.cancelled&&matches(i));
+  const activeSorted=items.filter(i=>!i.d.cancelled).slice().sort((a,b)=>(Number(a.d.number)||0)-(Number(b.d.number)||0));
+  activeSorted.forEach((i,index)=>{i.d.tableNumber=index+1});
+  const act=activeSorted.filter(matches),can=items.filter(i=>i.d.cancelled&&matches(i));
   if(!act.length)area.innerHTML='<div class="empty">'+(term?'Aucun client ne correspond à cette recherche.':'Aucune invitation pour le moment.')+'</div>';
   if(!can.length)hist.innerHTML='<div class="empty">'+(term?'Aucun résultat dans l’historique.':'Aucune invitation annulée.')+'</div>';
   act.forEach(i=>area.append(buildRow(i,false)));can.forEach(i=>hist.append(buildRow(i,true)));
  },e=>{area.textContent="Impossible de charger les invitations : "+e.message;console.error(e)});
 }
 $("printListBtn").addEventListener("click",()=>printGuestList(false));$("csvListBtn").addEventListener("click",()=>exportGuestCsv(false));
+$("adminTableCardsBtn").addEventListener("click",()=>printTableTickets(lastItems||[]));
 $("guestSearch").addEventListener("input",()=>{if(lastItems){const term=$("guestSearch").value.trim().toLocaleLowerCase("fr"),matches=i=>!term||[i.d.name,i.d.firstName,i.d.lastName,i.d.phone,fmtNum(i.d.number)].some(v=>String(v||"").toLocaleLowerCase("fr").includes(term));const a=$("inviteList"),h=$("historyList");a.replaceChildren();h.replaceChildren();const act=lastItems.filter(i=>!i.d.cancelled&&matches(i)),can=lastItems.filter(i=>i.d.cancelled&&matches(i));if(!act.length)a.innerHTML='<div class="empty">'+(term?"Aucun client ne correspond à cette recherche.":"Aucune invitation pour le moment.")+'</div>';if(!can.length)h.innerHTML='<div class="empty">'+(term?"Aucun résultat dans l’historique.":"Aucune invitation annulée.")+'</div>';act.forEach(i=>a.append(buildRow(i,false)));can.forEach(i=>h.append(buildRow(i,true)))}});
 $("tabActive").addEventListener("click",()=>showTab(false));$("tabHistory").addEventListener("click",()=>showTab(true));
 $("loginBtn").addEventListener("click",async()=>{const err=$("loginError");err.textContent="";try{await signInWithEmailAndPassword(auth,$("loginEmail").value,$("loginPassword").value)}catch(e){err.textContent="Connexion impossible. Vérifiez votre adresse e-mail et votre mot de passe."}});
@@ -1325,9 +1333,26 @@ function notifyArrival(d,id){
  document.title="🔔 "+(d.name||"Invité")+" est arrivé";
  try{if("Notification" in window&&Notification.permission==="granted")new Notification("✦ Arrivée d’un invité",{body:(d.name||"Invité")+" — "+detail,tag:"arrival-"+id})}catch(e){}
 }
+function printTableTickets(items){
+ const active=items.filter(i=>!i.d.cancelled).slice().sort((a,b)=>(Number(a.d.number)||1e12)-(Number(b.d.number)||1e12));
+ if(!active.length){alert("Aucune table à imprimer.");return}
+ const safe=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const cards=active.map((i,index)=>'<article class="ticket"><div class="brand">HÔTEL BELLE VUE · SKIKDA</div><div class="orn">✦　✧　✦</div><div class="table-label">TABLE</div><div class="table-number">'+(index+1)+'</div><div class="rule"></div><div class="guest-name">'+safe(i.d.name||((i.d.firstName||"")+" "+(i.d.lastName||"")).trim()||"Invité")+'</div><div class="foot">RÉVEILLON 2027</div></article>');
+ const pages=[];for(let i=0;i<cards.length;i+=12)pages.push('<section class="sheet">'+cards.slice(i,i+12).join("")+'</section>');
+ const w=window.open("","_blank");if(!w){alert("Autorisez les fenêtres pop-up pour préparer les cartes de table.");return}
+ w.document.write('<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>Cartes de table — Hôtel Belle Vue</title><style>'+
+ '@page{size:A4 portrait;margin:8mm}*{box-sizing:border-box}html,body{margin:0;font-family:Georgia,"Times New Roman",serif;color:#5b4217;background:#fff}'+
+ '.sheet{width:194mm;height:281mm;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,1fr);gap:4mm;page-break-after:always;break-after:page}.sheet:last-child{page-break-after:auto;break-after:auto}'+
+ '.ticket{position:relative;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:5mm 3mm;border:1.2px solid #bd9444;background:linear-gradient(145deg,#fffdf5,#f5e7c5);outline:1px solid #e0c783;outline-offset:-3px;overflow:hidden}'+
+ '.ticket:before,.ticket:after{content:"✧";position:absolute;color:#c19a4b;font-size:18px}.ticket:before{top:3mm;left:4mm}.ticket:after{bottom:3mm;right:4mm}'+
+ '.brand{font:700 7pt Arial,sans-serif;letter-spacing:1.3px;color:#8a6525}.orn{color:#bd9444;font-size:12pt;margin:5mm 0 2mm}.table-label{font:700 8pt Arial,sans-serif;letter-spacing:3px;color:#98722d}.table-number{font:700 46pt Georgia,serif;line-height:1.05;color:#a87926;text-shadow:0 1px #fff}.rule{width:65%;height:1px;margin:3mm auto;background:linear-gradient(90deg,transparent,#c29a4b,transparent)}.guest-name{font:700 13pt Georgia,serif;line-height:1.35;color:#3d2c10;overflow-wrap:anywhere;max-width:100%}.foot{font:700 6pt Arial,sans-serif;letter-spacing:1.5px;color:#a17b36;margin-top:5mm}'+
+ '@media screen{body{background:#e8e8e8;padding:10mm}.sheet{margin:0 auto 10mm;background:white;box-shadow:0 2px 15px #0002}}@media print{.sheet{margin:0} }'+
+ '</style></head><body>'+pages.join("")+'</body></html>');
+ w.document.close();w.focus();setTimeout(()=>w.print(),700);
+}
 function renderRestaurant(){
- const act=restoItems.filter(i=>!i.d.cancelled).slice().reverse();
- act.sort((a,b)=>(Number(a.d.number)||1e12)-(Number(b.d.number)||1e12));
+ const act=restoItems.filter(i=>!i.d.cancelled).slice().sort((a,b)=>(Number(a.d.number)||1e12)-(Number(b.d.number)||1e12));
+ act.forEach((i,index)=>{i.d.tableNumber=index+1});
  renderStats(restoItems,"restaurantStats",false);
  const term=$("restaurantSearch").value.trim().toLowerCase();
  const list=$("restaurantList");list.replaceChildren();
@@ -1336,7 +1361,7 @@ function renderRestaurant(){
  shown.forEach(i=>{
   const d=i.d,row=document.createElement("div");row.className="invite-row"+(d.checkedIn?" arrived":"");
   const info=document.createElement("div"),strong=document.createElement("strong"),small=document.createElement("small");
-  strong.textContent=(d.number?fmtNum(d.number)+" · ":"")+(d.name||"Sans nom");
+  strong.textContent="Table "+(d.tableNumber||"—")+" · "+(d.name||"Sans nom")+(d.number?" · "+fmtNum(d.number):"");
   if(typeLabel(d.guestType)){const tag=document.createElement("span");tag.className="type-tag";tag.textContent=typeLabel(d.guestType);strong.append(tag)}
   let status="En attente d’arrivée";
   if(d.checkedIn){const when=d.checkedInAt&&d.checkedInAt.toDate?" à "+d.checkedInAt.toDate().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}):"";status="Arrivé ✓"+when+" — présents : "+guestTotal(d)}
@@ -1383,6 +1408,7 @@ document.addEventListener("visibilitychange",async()=>{
 });
 $("restaurantSearch").addEventListener("input",renderRestaurant);
 $("restoCsvBtn").addEventListener("click",()=>exportGuestCsv(true));$("restoPrintBtn").addEventListener("click",()=>printGuestList(true));
+$("restoTableCardsBtn").addEventListener("click",()=>printTableTickets(restoItems||[]));
 $("restaurantLoginBtn").addEventListener("click",async()=>{const err=$("restaurantLoginError");err.textContent="";try{await signInWithEmailAndPassword(auth,$("restaurantEmail").value,$("restaurantPassword").value)}catch(e){err.textContent="Connexion impossible. Vérifiez l’e-mail et le mot de passe."}});
 $("restaurantLogoutBtn").addEventListener("click",()=>{stopRestaurant();alertsOn=false;signOut(auth)});
 
